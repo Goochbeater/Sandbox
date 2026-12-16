@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chat</title>
+<style>
+:root{--bg:#0d0d0f;--panel:#141417;--panel2:#1a1a1e;--line:#25252b;--text:#e7e7ea;--muted:#85858f;--acc:#d4b07a;--err:#e07a7a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 8px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:#3a3a42}
+textarea{resize:vertical}
+button{cursor:pointer;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 10px}
+button:hover{border-color:#3a3a42}
+a{color:var(--acc)}
+header{height:48px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid var(--line)}
+.brand{letter-spacing:.08em;color:var(--acc);margin-right:6px}
+.tabs{display:flex;gap:2px}
+.tabs button{background:none;border:0;color:var(--muted);padding:6px 10px}
+.tabs button.on{color:var(--text);background:var(--panel2)}
+.sp{flex:1}
+#prov{width:auto}
+#model{width:240px}
+.ib{background:none;border:0;color:var(--muted);font-size:16px;padding:4px 8px}
+.ib:hover{color:var(--text)}
+main{display:flex;height:calc(100% - 48px)}
+#left{width:230px;flex-shrink:0;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:10px;gap:8px}
+#convList{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.conv{display:flex;align-items:center;gap:4px;padding:6px 8px;border-radius:7px;cursor:pointer;color:var(--muted);white-space:nowrap;overflow:hidden}
+.conv span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.conv:hover,.conv.on{background:var(--panel2);color:var(--text)}
+.conv .x{opacity:0;background:none;border:0;padding:0 4px;color:var(--muted)}
+.conv:hover .x{opacity:1}
+.lf{display:flex;gap:4px}.lf button{flex:1;font-size:12px;padding:4px}
+#center{flex:1;display:flex;flex-direction:column;min-width:0}
+#msgs{flex:1;overflow:auto;padding:24px 0 8px}
+.empty{color:var(--muted);text-align:center;margin-top:22vh}
+.msg{max-width:800px;margin:0 auto 20px;padding:0 22px}
+.who{font-size:12px;color:var(--muted);margin-bottom:4px;display:flex;gap:8px;align-items:center}
+.who b{color:var(--text);font-weight:600}
+.msg.user .body{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+.body{word-wrap:break-word;overflow-wrap:anywhere}
+.body p{margin:.45em 0}.body h1,.body h2,.body h3,.body h4{margin:.8em 0 .35em;line-height:1.3}
+.body ul,.body ol{margin:.4em 0;padding-left:1.4em}
+.body blockquote{margin:.4em 0;padding-left:10px;border-left:3px solid var(--line);color:var(--muted)}
+.body code{background:var(--panel2);padding:1px 5px;border-radius:4px;font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.body pre{background:#0a0a0c;border:1px solid var(--line);border-radius:8px;margin:.6em 0;overflow:hidden}
+.body pre code{display:block;background:none;padding:10px 12px;overflow:auto;white-space:pre}
+.cb{display:flex;justify-content:space-between;padding:3px 8px 3px 12px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.cb button{font-size:11px;padding:1px 7px}
+.body hr{border:0;border-top:1px solid var(--line)}
+.body table{border-collapse:collapse}
+.err{color:var(--err);font-size:13px;margin-top:4px;white-space:pre-wrap}
+.note{color:var(--muted);font-size:12px;font-style:italic}
+details.think{margin:0 0 6px;font-size:13px;color:var(--muted)}
+details.think summary{cursor:pointer;user-select:none}
+details.think div{white-space:pre-wrap;border-left:2px solid var(--line);padding:4px 0 4px 10px;margin-top:4px;max-height:320px;overflow:auto}
+.foot{display:flex;gap:4px;align-items:center;margin-top:4px;font-size:11.5px;color:var(--muted);opacity:.0;transition:opacity .12s}
+.msg:hover .foot,.msg.last .foot{opacity:1}
+.foot button{background:none;border:0;color:var(--muted);padding:1px 5px;font-size:11.5px}
+.foot button:hover{color:var(--text)}
+.foot .u{margin-left:auto}
+.edit textarea{min-height:90px}
+.edit .row{display:flex;gap:6px;margin-top:6px}
+#composer{padding:10px 22px 14px;max-width:844px;width:100%;margin:0 auto}
+.cbox{display:flex;gap:8px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.cbox textarea{border:0;background:none;resize:none;max-height:40vh;padding:4px 6px}
+#sendBtn{background:var(--acc);color:#16120c;border:0;font-weight:600}
+#stopBtn{background:var(--err);color:#160c0c;border:0;font-weight:600}
+#meta{font-size:11.5px;color:var(--muted);margin-top:5px;min-height:16px}
+#right{width:310px;flex-shrink:0;border-left:1px solid var(--line);overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+label.f small{font-size:11px;opacity:.8}
+label.c{display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--muted);cursor:pointer}
+label.c input{width:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sys{min-height:180px}
+.view{height:calc(100% - 48px);overflow:auto;padding:16px 22px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bar input[type=search]{max-width:320px}
+.bar select{width:auto}
+#orStat{color:var(--muted);font-size:12px}
+table.or{width:100%;border-collapse:collapse;font-size:13px}
+table.or th{position:sticky;top:-16px;background:var(--bg);text-align:left;font-weight:500;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+table.or td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.or tr:hover td{background:var(--panel)}
+table.or tr{cursor:pointer}
+table.or .id{color:var(--muted);font-size:11.5px;font-family:ui-monospace,Menlo,Consolas,monospace}
+table.or .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.free{color:#8fd19e}
+.keys{max-width:560px;display:flex;flex-direction:column;gap:12px}
+.keys p{color:var(--muted);font-size:12.5px;margin:0}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:7px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media (max-width:1000px){#right{position:fixed;right:0;top:48px;bottom:0;background:var(--bg);z-index:5}#left{position:fixed;left:0;top:48px;bottom:0;background:var(--bg);z-index:5}#model{width:150px}.brand{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <button class="ib" id="tglL" title="Chats">☰</button>
+  <b class="brand">CHAT</b>
+  <nav class="tabs">
+    <button data-tab="chat" class="on">Chat</button>
+    <button data-tab="or">OpenRouter models</button>
+    <button data-tab="keys">Keys</button>
+  </nav>
+  <div class="sp"></div>
+  <select id="prov" title="Provider"></select>
+  <input id="model" list="modelList" spellcheck="false" autocomplete="off" placeholder="model id">
+  <datalist id="modelList"></datalist>
+  <button class="ib" id="refModels" title="Fetch live model list from this provider">↻</button>
+  <button class="ib" id="tglR" title="Settings">⚙</button>
+</header>
+
+<main id="v-chat">
+  <aside id="left">
+    <button id="newChat">+ New chat</button>
+    <div id="convList"></div>
+    <div class="lf">
+      <button id="expBtn" title="Export all chats as JSON">Export</button>
+      <button id="impBtn" title="Import chats from JSON">Import</button>
+      <button id="clrBtn" title="Delete all chats">Clear</button>
+      <input type="file" id="impFile" accept=".json,application/json" hidden>
+    </div>
+  </aside>
+
+  <section id="center">
+    <div id="msgs"></div>
+    <div id="composer">
+      <div class="cbox">
+        <textarea id="inp" rows="1" placeholder="Message…  (Enter sends · Shift+Enter newline)"></textarea>
+        <button id="sendBtn">Send</button>
+        <button id="stopBtn" hidden>Stop</button>
+      </div>
+      <div id="meta"></div>
+    </div>
+  </section>
+
+  <aside id="right">
+    <label class="f">System prompt
+      <textarea id="sys" data-s="system" placeholder="You are…"></textarea>
+    </label>
+    <label class="f">Prefix <small>prepended to your message</small>
+      <textarea data-s="prefix" rows="2"></textarea>
+    </label>
+    <label class="f">Suffix <small>appended to your message</small>
+      <textarea data-s="suffix" rows="2"></textarea>
+    </label>
+    <label class="c"><input type="checkbox" data-s="wrapAll"> Apply prefix/suffix to every user turn (off = latest only)</label>
+    <label class="f">Assistant prefill <small>reply starts with this. Claude 4.6+ rejects true prefill, so there it's sent as a system instruction</small>
+      <textarea data-s="prefill" rows="2"></textarea>
+    </label>
+    <div class="two">
+      <label class="f">Max tokens<input data-s="maxTokens" type="number" min="1" placeholder="auto"></label>
+      <label class="f">Temperature<input data-s="temperature" type="number" step="0.05" min="0" max="2" placeholder="default"></label>
+    </div>
+    <label class="f">Effort / reasoning
+      <select data-s="effort">
+        <option value="default">default</option><option>low</option><option>medium</option><option>high</option><option>xhigh</option><option>max</option>
+      </select>
+    </label>
+    <label class="c"><input type="checkbox" data-s="thinking"> Show reasoning (Claude summarized thinking)</label>
+    <label class="c"><input type="checkbox" data-s="fallback"> Claude refusal fallback (server-side, 5.x models)</label>
+    <label class="c"><input type="checkbox" data-s="veniceSys"> Include Venice's own system prompt</label>
+  </aside>
+</main>
+
+<section id="v-or" class="view" hidden>
+  <div class="bar">
+    <input type="search" id="orQ" placeholder="Search models…">
+    <select id="orSort">
+      <option value="new">Newest</option>
+      <option value="name">Name</option>
+      <option value="ctx">Context ↓</option>
+      <option value="cheap">Price ↑</option>
+      <option value="pricey">Price ↓</option>
+    </select>
+    <label class="c"><input type="checkbox" id="orFree"> Free only</label>
+    <button id="orRef">↻ Refresh</button>
+    <span id="orStat"></span>
+  </div>
+  <table class="or">
+    <thead><tr><th>Model</th><th class="num">Context</th><th class="num">In $/M</th><th class="num">Out $/M</th><th>Modality</th><th class="num">Added</th></tr></thead>
+    <tbody id="orBody"></tbody>
+  </table>
+</section>
+
+<section id="v-keys" class="view" hidden>
+  <div class="keys">
+    <p>Keys are stored in this browser's localStorage and sent only to the matching provider.</p>
+    <label class="f">Anthropic API key<input data-key="anthropic" type="password" placeholder="sk-ant-…" autocomplete="off"></label>
+    <label class="f">Venice API key<input data-key="venice" type="password" autocomplete="off"></label>
+    <label class="f">DeepSeek API key<input data-key="deepseek" type="password" placeholder="sk-…" autocomplete="off"></label>
+    <label class="f">OpenRouter API key<input data-key="openrouter" type="password" placeholder="sk-or-…" autocomplete="off"></label>
+    <label class="f">Custom OpenAI-compatible base URL<input data-s="customBase" placeholder="https://host/v1" spellcheck="false"></label>
+    <label class="f">Custom API key<input data-key="custom" type="password" autocomplete="off"></label>
+    <label class="c"><input type="checkbox" id="showKeys"> Show keys</label>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const LS = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
+  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+};
+
+/* ---------- providers ---------- */
+const PROV = {
+  anthropic:  { label: 'Anthropic',  kind: 'anthropic', base: 'https://api.anthropic.com/v1',
+    models: ['claude-opus-5-5','claude-fable-5-2','claude-mythos-5-2','claude-sonnet-5-5','claude-haiku-5-5',
+             'claude-fable-5-1','claude-mythos-5-1','claude-fable-5','claude-opus-5','claude-sonnet-5',
+             'claude-opus-4-8','claude-opus-4-7','claude-opus-4-6','claude-sonnet-4-6','claude-haiku-4-5'] },
+  venice:     { label: 'Venice',     kind: 'openai', base: 'https://api.venice.ai/api/v1',
+    models: ['venice-uncensored','llama-3.3-70b','qwen3-235b','mistral-31-24b','deepseek-r1-671b'] },
+  deepseek:   { label: 'DeepSeek',   kind: 'openai', base: 'https://api.deepseek.com',
+    models: ['deepseek-chat','deepseek-reasoner'] },
+  openrouter: { label: 'OpenRouter', kind: 'openai', base: 'https://openrouter.ai/api/v1', models: [] },
+  custom:     { label: 'Custom (OpenAI-compatible)', kind: 'openai', base: '', models: [] }
+};
+// Claude generations: adaptive thinking + no assistant prefill
+const MODERN      = /claude-(fable|mythos|opus-5|opus-4[.-][678]|sonnet-5|sonnet-4[.-]6|haiku-5)/;
+const NO_SAMPLING = /claude-(fable|mythos|opus-5|opus-4[.-][78]|sonnet-5|haiku-5)/;
+const FALLBACK    = /^claude-(fable-5-[12]|mythos-5-2|opus-5|sonnet-5-5)/;
+
+/* ---------- state ---------- */
+const DEF = {
+  provider: 'anthropic', models: { anthropic: 'claude-opus-5-5', deepseek: 'deepseek-chat' },
+  system: '', prefix: '', suffix: '', prefill: '', wrapAll: false,
+  maxTokens: '', temperature: '', effort: 'default', thinking: true, fallback: true, veniceSys: false,
+  customBase: '', keys: {}, modelCache: {}, hideL: false, hideR: false
+};
+const S = Object.assign({}, DEF, LS.get('mc_settings', {}));
+S.keys = S.keys || {}; S.models = S.models || {}; S.modelCache = S.modelCache || {};
+let convs = LS.get('mc_convs', []);
+let curId = LS.get('mc_cur', null);
+let busy = false, ctrl = null;
+
+const saveS = () => LS.set('mc_settings', S);
+const saveC = () => { LS.set('mc_convs', convs); LS.set('mc_cur', curId); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const cur = () => convs.find(c => c.id === curId);
+function newConv() { const c = { id: uid(), title: '', msgs: [], ts: Date.now() }; convs.unshift(c); curId = c.id; saveC(); return c; }
+if (!cur()) { curId = convs[0]?.id || newConv().id; }
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- markdown (small, safe: everything escaped first) ---------- */
+function inline(s) {
+  const codes = [];
+  s = s.replace(/`([^`\n]+)`/g, (_, c) => { codes.push(c); return `\u0001${codes.length - 1}\u0001`; });
+  s = esc(s)
+    .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<i>$2</i>')
+    .replace(/~~([^~\n]+)~~/g, '<s>$1</s>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return s.replace(/\u0001(\d+)\u0001/g, (_, n) => `<code>${esc(codes[n])}</code>`);
+}
+function md(src) {
+  const blocks = [];
+  src = String(src).replace(/```([\w+#.-]*)[^\n]*\n([\s\S]*?)(?:```|$)/g, (_, lang, code) => {
+    blocks.push(`<pre><div class="cb"><span>${esc(lang || 'code')}</span><button class="cp">copy</button></div><code>${esc(code.replace(/\n$/, ''))}</code></pre>`);
+    return `\n\u0000${blocks.length - 1}\u0000\n`;
+  });
+  let html = '', list = null, para = [];
+  const flush = () => { if (para.length) { html += '<p>' + para.join('<br>') + '</p>'; para = []; } };
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (const l of src.split('\n')) {
+    let m;
+    if (/^\u0000\d+\u0000$/.test(l.trim())) { flush(); close(); html += l.trim(); continue; }
+    if (!l.trim()) { flush(); close(); continue; }
+    if ((m = l.match(/^(#{1,6})\s+(.*)/))) { flush(); close(); const n = m[1].length; html += `<h${n}>${inline(m[2])}</h${n}>`; continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { flush(); close(); html += '<hr>'; continue; }
+    if ((m = l.match(/^\s*[-*+]\s+(.*)/))) { flush(); if (list !== 'ul') { close(); html += '<ul>'; list = 'ul'; } html += `<li>${inline(m[1])}</li>`; continue; }
+    if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))) { flush(); if (list !== 'ol') { close(); html += '<ol>'; list = 'ol'; } html += `<li>${inline(m[1])}</li>`; continue; }
+    if ((m = l.match(/^>\s?(.*)/))) { flush(); close(); html += `<blockquote>${inline(m[1])}</blockquote>`; continue; }
+    close(); para.push(inline(l));
+  }
+  flush(); close();
+  return html.replace(/\u0000(\d+)\u0000/g, (_, n) => blocks[n]);
+}
+
+/* ---------- UI: header / provider / model ---------- */
+function fillProviders() {
+  $('#prov').innerHTML = Object.entries(PROV).map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('');
+  $('#prov').value = S.provider;
+  syncModel();
+}
+function syncModel() {
+  const p = S.provider;
+  const list = [...new Set([...(PROV[p].models || []), ...(S.modelCache[p] || [])])];
+  $('#modelList').innerHTML = list.map(m => `<option value="${esc(m)}">`).join('');
+  $('#model').value = S.models[p] || list[0] || '';
+  S.models[p] = $('#model').value;
+  updateMeta();
+}
+$('#prov').onchange = e => { S.provider = e.target.value; saveS(); syncModel(); };
+$('#model').oninput = e => { S.models[S.provider] = e.target.value.trim(); saveS(); updateMeta(); };
+
+function baseFor(p) { return p === 'custom' ? (S.customBase || '').replace(/\/+$/, '') : PROV[p].base; }
+function anthHeaders(key) {
+  return { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01',
+           'anthropic-dangerous-direct-browser-access': 'true' };
+}
+async function apiError(res) {
+  let t = await res.text();
+  try { const j = JSON.parse(t); t = j.error?.message || j.message || j.error || t; } catch {}
+  return new Error(`${res.status} ${res.statusText} — ${typeof t === 'string' ? t : JSON.stringify(t)}`);
+}
+
+$('#refModels').onclick = async () => {
+  const p = S.provider, key = S.keys[p];
+  if (!key && p !== 'openrouter' && p !== 'venice') return toast(`Add your ${PROV[p].label} key in Keys`);
+  try {
+    let ids;
+    if (PROV[p].kind === 'anthropic') {
+      const r = await fetch(baseFor(p) + '/models?limit=1000', { headers: anthHeaders(key) });
+      if (!r.ok) throw await apiError(r);
+      ids = (await r.json()).data.map(m => m.id);
+    } else {
+      const r = await fetch(baseFor(p) + '/models', { headers: key ? { authorization: 'Bearer ' + key } : {} });
+      if (!r.ok) throw await apiError(r);
+      const d = (await r.json()).data || [];
+      ids = d.filter(m => !m.type || m.type === 'text').map(m => m.id);
+    }
+    S.modelCache[p] = ids; saveS(); syncModel();
+    toast(`${ids.length} models loaded`);
+  } catch (e) { toast('Model list failed: ' + e.message); }
+};
+
+/* ---------- tabs & panels ---------- */
+$$('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(t) {
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#v-chat').hidden = t !== 'chat'; $('#v-or').hidden = t !== 'or'; $('#v-keys').hidden = t !== 'keys';
+  if (t === 'or') loadOR();
+  if (t === 'chat') $('#inp').focus();
+}
+function applyPanels() { $('#left').hidden = S.hideL; $('#right').hidden = S.hideR; }
+$('#tglL').onclick = () => { S.hideL = !S.hideL; saveS(); applyPanels(); };
+$('#tglR').onclick = () => { S.hideR = !S.hideR; saveS(); applyPanels(); };
+
+/* ---------- settings binding ---------- */
+$$('[data-s]').forEach(el => {
+  const k = el.dataset.s;
+  if (el.type === 'checkbox') el.checked = !!S[k]; else el.value = S[k] ?? '';
+  el.addEventListener('input', () => { S[k] = el.type === 'checkbox' ? el.checked : el.value; saveS(); updateMeta(); });
+});
+$$('[data-key]').forEach(el => {
+  el.value = S.keys[el.dataset.key] || '';
+  el.addEventListener('input', () => { S.keys[el.dataset.key] = el.value.trim(); saveS(); });
+});
+$('#showKeys').onchange = e => $$('[data-key]').forEach(el => el.type = e.target.checked ? 'text' : 'password');
+
+function updateMeta() {
+  const m = S.models[S.provider] || '';
+  const bits = [PROV[S.provider].label, m || 'no model'];
+  if (S.system.trim()) bits.push('system');
+  if (S.prefix.trim() || S.suffix.trim()) bits.push('prefix/suffix');
+  if (S.prefill.trim()) bits.push(MODERN.test(m) ? 'prefill→instruction' : 'prefill');
+  $('#meta').textContent = bits.join(' · ');
+}
+
+/* ---------- conversations list ---------- */
+function renderConvs() {
+  $('#convList').innerHTML = convs.map(c =>
+    `<div class="conv ${c.id === curId ? 'on' : ''}" data-id="${c.id}" title="Double-click to rename"><span>${esc(c.title || 'New chat')}</span><button class="x" data-del="${c.id}">✕</button></div>`
+  ).join('');
+}
+$('#convList').onclick = e => {
+  const del = e.target.dataset.del;
+  if (del) {
+    e.stopPropagation();
+    if (!confirm('Delete this chat?')) return;
+    convs = convs.filter(c => c.id !== del);
+    if (curId === del) curId = convs[0]?.id || newConv().id;
+    saveC(); renderConvs(); renderChat(); return;
+  }
+  const row = e.target.closest('.conv'); if (!row || busy) return;
+  curId = row.dataset.id; saveC(); renderConvs(); renderChat();
+};
+$('#convList').ondblclick = e => {
+  const row = e.target.closest('.conv'); if (!row) return;
+  const c = convs.find(x => x.id === row.dataset.id);
+  const t = prompt('Rename chat', c.title || ''); if (t !== null) { c.title = t.trim(); saveC(); renderConvs(); }
+};
+$('#newChat').onclick = () => { if (busy) return; const c = cur(); if (c && !c.msgs.length) return $('#inp').focus(); newConv(); renderConvs(); renderChat(); $('#inp').focus(); };
+$('#expBtn').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(convs, null, 2)], { type: 'application/json' }));
+  a.download = `chats-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+};
+$('#impBtn').onclick = () => $('#impFile').click();
+$('#impFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    let d = JSON.parse(await f.text()); if (!Array.isArray(d)) d = [d];
+    const have = new Set(convs.map(c => c.id));
+    d.filter(c => c && Array.isArray(c.msgs)).forEach(c => { if (have.has(c.id)) c.id = uid(); convs.push(c); });
+    saveC(); renderConvs(); toast(`Imported ${d.length} chat(s)`);
+  } catch (err) { toast('Import failed: ' + err.message); }
+  e.target.value = '';
+};
+$('#clrBtn').onclick = () => { if (busy || !confirm('Delete ALL chats?')) return; convs = []; newConv(); renderConvs(); renderChat(); };
+
+/* ---------- messages ---------- */
+const box = $('#msgs');
+const nearBottom = () => box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+function renderChat() {
+  const c = cur();
+  if (!c.msgs.length) { box.innerHTML = `<div class="empty">Start a conversation.</div>`; return; }
+  box.innerHTML = '';
+  c.msgs.forEach((m, i) => box.appendChild(msgEl(m, i, i === c.msgs.length - 1)));
+  box.scrollTop = box.scrollHeight;
+}
+function msgEl(m, i, last) {
+  const d = document.createElement('div');
+  d.className = `msg ${m.role}${last ? ' last' : ''}`; d.dataset.i = i;
+  const who = m.role === 'user' ? 'You' : (m.model || 'Assistant');
+  const u = m.usage && (m.usage.in != null || m.usage.out != null) ? `${m.usage.in ?? '?'} in · ${m.usage.out ?? '?'} out` : '';
+  d.innerHTML =
+    `<div class="who"><b>${esc(who)}</b>${m.provider ? `<span>${esc(PROV[m.provider]?.label || m.provider)}</span>` : ''}</div>` +
+    (m.thinking ? `<details class="think"${m.streaming ? ' open' : ''}><summary>Reasoning</summary><div>${esc(m.thinking)}</div></details>` : '') +
+    `<div class="body">${m.role === 'user' ? md(m.content) : md(m.content || (m.streaming ? '…' : ''))}</div>` +
+    (m.stop === 'refusal' ? `<div class="note">Model declined (stop_reason: refusal).</div>` : '') +
+    (m.stop === 'max_tokens' || m.stop === 'length' ? `<div class="note">Cut off at max tokens.</div>` : '') +
+    (m.stopped ? `<div class="note">Stopped.</div>` : '') +
+    (m.error ? `<div class="err">${esc(m.error)}</div>` : '') +
+    `<div class="foot">
+      <button data-a="copy">copy</button><button data-a="edit">edit</button>
+      ${m.role === 'assistant' ? '<button data-a="regen">regenerate</button>' : '<button data-a="resend">resend</button>'}
+      <button data-a="del">delete</button><span class="u">${u}</span></div>`;
+  return d;
+}
+let rafPending = false;
+function liveUpdate(m) {
+  if (rafPending) return; rafPending = true;
+  requestAnimationFrame(() => {
+    rafPending = false;
+    const c = cur(); const i = c.msgs.indexOf(m); if (i < 0) return;
+    const stick = nearBottom();
+    const old = box.querySelector(`.msg[data-i="${i}"]`);
+    const el = msgEl(m, i, true);
+    const oldThink = old?.querySelector('details.think'), newThink = el.querySelector('details.think');
+    if (oldThink && newThink) { newThink.open = oldThink.open; newThink.querySelector('div').scrollTop = 1e9; }
+    old ? old.replaceWith(el) : box.appendChild(el);
+    if (stick) box.scrollTop = box.scrollHeight;
+  });
+}
+
+box.addEventListener('click', e => {
+  if (e.target.classList.contains('cp')) {
+    navigator.clipboard.writeText(e.target.closest('pre').querySelector('code').textContent);
+    e.target.textContent = 'copied'; setTimeout(() => e.target.textContent = 'copy', 1200); return;
+  }
+  const a = e.target.dataset.a; if (!a) return;
+  const i = +e.target.closest('.msg').dataset.i, c = cur(), m = c.msgs[i];
+  if (a === 'copy') { navigator.clipboard.writeText(m.content || ''); toast('Copied'); }
+  if (busy) return;
+  if (a === 'del') { c.msgs.splice(i, 1); saveC(); renderChat(); }
+  if (a === 'regen') { c.msgs.splice(i); saveC(); renderChat(); generate(c); }
+  if (a === 'resend') { c.msgs.splice(i + 1); saveC(); renderChat(); generate(c); }
+  if (a === 'edit') startEdit(e.target.closest('.msg'), c, i);
+});
+function startEdit(el, c, i) {
+  const m = c.msgs[i], body = el.querySelector('.body');
+  body.innerHTML = `<div class="edit"><textarea></textarea><div class="row">
+    <button data-e="save">Save</button>${m.role === 'user' ? '<button data-e="run">Save & resend</button>' : ''}<button data-e="cancel">Cancel</button></div></div>`;
+  const ta = body.querySelector('textarea'); ta.value = m.content; ta.focus();
+  ta.style.height = Math.min(ta.scrollHeight + 4, window.innerHeight * .6) + 'px';
+  body.querySelector('.row').onclick = ev => {
+    const k = ev.target.dataset.e; if (!k) return;
+    ev.stopPropagation();
+    if (k !== 'cancel') { m.content = ta.value; delete m.error; if (k === 'run') c.msgs.splice(i + 1); saveC(); }
+    renderChat();
+    if (k === 'run') generate(c);
+  };
+}
+
+/* ---------- composer ---------- */
+const inp = $('#inp');
+const grow = () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, innerHeight * .4) + 'px'; };
+inp.addEventListener('input', grow);
+inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+$('#sendBtn').onclick = send;
+$('#stopBtn').onclick = () => ctrl?.abort();
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && busy) ctrl?.abort(); });
+
+function send() {
+  if (busy) return;
+  const c = cur(), text = inp.value;
+  if (text.trim()) {
+    c.msgs.push({ role: 'user', content: text, ts: Date.now() });
+    if (!c.title) c.title = text.trim().replace(/\s+/g, ' ').slice(0, 48);
+    inp.value = ''; grow(); saveC(); renderConvs(); renderChat();
+  } else if (!c.msgs.length || c.msgs[c.msgs.length - 1].role !== 'user') return;
+  generate(c);
+}
+function setBusy(b) { busy = b; $('#sendBtn').hidden = b; $('#stopBtn').hidden = !b; }
+
+/* Build provider-neutral history with prefix/suffix applied */
+function buildHistory(c) {
+  const hist = c.msgs.filter(m => (m.content || '').trim()).map(m => ({ role: m.role, content: m.content }));
+  let lastU = -1; hist.forEach((m, i) => { if (m.role === 'user') lastU = i; });
+  const pre = S.prefix.trim() ? S.prefix + '\n\n' : '', suf = S.suffix.trim() ? '\n\n' + S.suffix : '';
+  hist.forEach((m, i) => { if (m.role === 'user' && (S.wrapAll || i === lastU)) m.content = pre + m.content + suf; });
+  return hist;
+}
+
+async function generate(c) {
+  const pid = S.provider, model = (S.models[pid] || '').trim(), key = S.keys[pid];
+  if (!model) return toast('Pick a model');
+  if (!key && pid !== 'custom') { toast(`Add your ${PROV[pid].label} key in the Keys tab`); return showTab('keys'); }
+  if (pid === 'custom' && !S.customBase) { toast('Set the custom base URL in Keys'); return showTab('keys'); }
+
+  const hist = buildHistory(c);
+  let sys = S.system;
+  let prefill = S.prefill.trim() ? S.prefill.replace(/\s+$/, '') : '';
+  if (prefill && MODERN.test(model)) {   // these models 400 on assistant prefill → steer via system instead
+    sys = (sys ? sys + '\n\n' : '') + `Begin your reply with exactly the following text, then continue naturally from it:\n${prefill}`;
+    prefill = '';
+  }
+  const out = { role: 'assistant', content: prefill, thinking: '', model, provider: pid, usage: {}, streaming: true, ts: Date.now() };
+  c.msgs.push(out); renderChat(); setBusy(true);
+  ctrl = new AbortController();
+  try {
+    if (PROV[pid].kind === 'anthropic') await runAnthropic(pid, key, model, sys, hist, prefill, out, ctrl.signal);
+    else await runOpenAI(pid, key, model, sys, hist, prefill, out, ctrl.signal);
+  } catch (e) {
+    if (e.name === 'AbortError') out.stopped = true; else out.error = e.message || String(e);
+  } finally {
+    delete out.streaming; setBusy(false); ctrl = null; saveC(); renderChat();
+  }
+}
+
+/* SSE line reader → yields each `data:` payload */
+async function* sse(res) {
+  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+  for (;;) {
+    const { done, value } = await rd.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i; while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).replace(/\r$/, ''); buf = buf.slice(i + 1);
+      if (line.startsWith('data:')) yield line.slice(5).trim();
+    }
+  }
+  if (buf.startsWith('data:')) yield buf.slice(5).trim();
+}
+
+async function runAnthropic(pid, key, model, sys, hist, prefill, out, signal) {
+  const body = { model, max_tokens: +S.maxTokens || 32000, stream: true, messages: hist.slice() };
+  if (prefill) body.messages.push({ role: 'assistant', content: prefill });
+  if (sys.trim()) body.system = sys;
+  if (MODERN.test(model)) {
+    if (S.thinking) body.thinking = /4[.-]6/.test(model) ? { type: 'adaptive' } : { type: 'adaptive', display: 'summarized' };
+    if (S.effort !== 'default') body.output_config = { effort: S.effort };
+  }
+  if (S.temperature !== '' && !NO_SAMPLING.test(model)) body.temperature = +S.temperature;
+  const headers = anthHeaders(key);
+  if (S.fallback && FALLBACK.test(model)) { headers['anthropic-beta'] = 'server-side-fallback-2026-07-01'; body.fallbacks = 'default'; }
+
+  const res = await fetch(baseFor(pid) + '/messages', { method: 'POST', headers, body: JSON.stringify(body), signal });
+  if (!res.ok) throw await apiError(res);
+  for await (const d of sse(res)) {
+    let j; try { j = JSON.parse(d); } catch { continue; }
+    switch (j.type) {
+      case 'message_start':
+        out.usage.in = j.message?.usage?.input_tokens; if (j.message?.model) out.model = j.message.model; break;
+      case 'content_block_start':
+        if (j.content_block?.type === 'redacted_thinking') out.thinking += '[redacted]\n';
+        if (j.content_block?.type === 'thinking' && out.thinking) out.thinking += '\n\n';
+        break;
+      case 'content_block_delta':
+        if (j.delta.type === 'text_delta') out.content += j.delta.text;
+        else if (j.delta.type === 'thinking_delta') out.thinking += j.delta.thinking;
+        break;
+      case 'message_delta':
+        if (j.delta?.stop_reason) out.stop = j.delta.stop_reason;
+        if (j.usage?.output_tokens != null) out.usage.out = j.usage.output_tokens;
+        break;
+      case 'error': throw new Error(j.error?.message || 'stream error');
+    }
+    liveUpdate(out);
+  }
+}
+
+async function runOpenAI(pid, key, model, sys, hist, prefill, out, signal) {
+  let base = baseFor(pid);
+  const messages = [];
+  if (sys.trim()) messages.push({ role: 'system', content: sys });
+  messages.push(...hist);
+  if (prefill) {
+    if (pid === 'deepseek') { base += '/beta'; messages.push({ role: 'assistant', content: prefill, prefix: true }); }
+    else messages.push({ role: 'assistant', content: prefill });
+  }
+  const body = { model, messages, stream: true };
+  if (S.maxTokens) body.max_tokens = +S.maxTokens;
+  if (S.temperature !== '') body.temperature = +S.temperature;
+  if (pid === 'venice') body.venice_parameters = { include_venice_system_prompt: !!S.veniceSys };
+  if (pid === 'openrouter' || pid === 'deepseek') body.stream_options = { include_usage: true };
+  if (pid === 'openrouter' && S.effort !== 'default') body.reasoning = { effort: S.effort };
+  const headers = { 'content-type': 'application/json' };
+  if (key) headers.authorization = 'Bearer ' + key;
+  if (pid === 'openrouter') headers['X-Title'] = 'Minimal Chat';
+
+  const res = await fetch(base + '/chat/completions', { method: 'POST', headers, body: JSON.stringify(body), signal });
+  if (!res.ok) throw await apiError(res);
+  for await (const d of sse(res)) {
+    if (d === '[DONE]') break;
+    let j; try { j = JSON.parse(d); } catch { continue; }
+    if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+    const ch = j.choices?.[0];
+    if (ch) {
+      const dl = ch.delta || {};
+      if (dl.reasoning_content) out.thinking += dl.reasoning_content;
+      else if (typeof dl.reasoning === 'string') out.thinking += dl.reasoning;
+      if (dl.content) out.content += dl.content;
+      if (ch.finish_reason) out.stop = ch.finish_reason;
+    }
+    if (j.usage) { out.usage.in = j.usage.prompt_tokens; out.usage.out = j.usage.completion_tokens; }
+    if (j.model && pid === 'openrouter') out.model = j.model;
+    liveUpdate(out);
+  }
+}
+
+/* ---------- OpenRouter live models tab ---------- */
+let orModels = null;
+async function loadOR(force) {
+  if (orModels && !force) return renderOR();
+  $('#orStat').textContent = 'Loading…';
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/models');
+    if (!r.ok) throw await apiError(r);
+    orModels = (await r.json()).data || [];
+    S.modelCache.openrouter = orModels.map(m => m.id); saveS();
+    if (S.provider === 'openrouter') syncModel();
+    renderOR();
+  } catch (e) { $('#orStat').textContent = 'Failed: ' + e.message; }
+}
+const perM = v => { const n = +v; return isNaN(n) ? null : n * 1e6; };
+const fmtP = n => n == null ? '—' : n < 0 ? 'var' : n === 0 ? '<span class="free">free</span>' : '$' + (n < 1 ? n.toFixed(3) : n.toFixed(2));
+const fmtCtx = n => !n ? '—' : n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : Math.round(n / 1000) + 'K';
+function renderOR() {
+  if (!orModels) return;
+  const q = $('#orQ').value.trim().toLowerCase(), free = $('#orFree').checked, sort = $('#orSort').value;
+  let list = orModels.filter(m => {
+    if (q && !(`${m.id} ${m.name}`.toLowerCase().includes(q))) return false;
+    if (free && !(perM(m.pricing?.prompt) === 0 && perM(m.pricing?.completion) === 0)) return false;
+    return true;
+  });
+  const price = m => (perM(m.pricing?.prompt) || 0) + (perM(m.pricing?.completion) || 0);
+  const sorters = {
+    new: (a, b) => (b.created || 0) - (a.created || 0),
+    name: (a, b) => (a.name || a.id).localeCompare(b.name || b.id),
+    ctx: (a, b) => (b.context_length || 0) - (a.context_length || 0),
+    cheap: (a, b) => price(a) - price(b),
+    pricey: (a, b) => price(b) - price(a)
+  };
+  list.sort(sorters[sort]);
+  $('#orStat').textContent = `${list.length} of ${orModels.length} models · click a row to chat with it`;
+  $('#orBody').innerHTML = list.map(m => `<tr data-id="${esc(m.id)}">
+    <td><div>${esc(m.name || m.id)}</div><div class="id">${esc(m.id)}</div></td>
+    <td class="num">${fmtCtx(m.context_length)}</td>
+    <td class="num">${fmtP(perM(m.pricing?.prompt))}</td>
+    <td class="num">${fmtP(perM(m.pricing?.completion))}</td>
+    <td class="id">${esc(m.architecture?.modality || '')}</td>
+    <td class="num id">${m.created ? new Date(m.created * 1000).toISOString().slice(0, 10) : ''}</td></tr>`).join('');
+}
+$('#orQ').oninput = renderOR; $('#orSort').onchange = renderOR; $('#orFree').onchange = renderOR;
+$('#orRef').onclick = () => loadOR(true);
+$('#orBody').onclick = e => {
+  const tr = e.target.closest('tr'); if (!tr) return;
+  S.provider = 'openrouter'; S.models.openrouter = tr.dataset.id; saveS();
+  $('#prov').value = 'openrouter'; syncModel(); showTab('chat');
+  toast('Using ' + tr.dataset.id);
+};
+
+/* ---------- boot ---------- */
+fillProviders(); applyPanels(); renderConvs(); renderChat(); updateMeta(); inp.focus();
+</script>
+</body>
+</html>

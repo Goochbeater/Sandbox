@@ -47,7 +47,11 @@ const setData = (k: string, f: any[]) => { store[k] = FC(f); (map?.getSource(k) 
 const theme = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; };
 const phone = () => app.dataset.layout === 'phone';
 let marks: Marker[] = [], puck: Marker | null = null;
-function pin(p: { lat: number; lon: number }, html: string, cls: string, anchor: any = 'center') { const e = document.createElement('div'); e.className = 'mk ' + cls; e.innerHTML = html; return new Marker({ element: e, anchor }).setLngLat([p.lon, p.lat]).addTo(map); }
+/** Without WebGL there is no map, but planning, times and directions still work: every map call becomes a no-op. */
+const hasGL = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+const idle: any = new Proxy(() => {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : idle, apply: () => idle });
+const noMarker = () => { const e = document.createElement('div'); e.innerHTML = '<span></span>'; return { getElement: () => e, setLngLat: () => {}, remove: () => {} } as unknown as Marker; };
+function pin(p: { lat: number; lon: number }, html: string, cls: string, anchor: any = 'center') { if (!hasGL) return noMarker(); const e = document.createElement('div'); e.className = 'mk ' + cls; e.innerHTML = html; return new Marker({ element: e, anchor }).setLngLat([p.lon, p.lat]).addTo(map); }
 function pad() { const h = app.clientHeight; return phone() ? { top: S.view === 'plan' ? $('#search').offsetHeight + 62 : 80, bottom: Math.min(h * 0.55, sheetPx()) + 30, left: 34, right: 46 } : { top: 70, bottom: 60, left: 60, right: 80 }; }
 function fit(js: Journey[]) { const b = new LngLatBounds(); for (const j of js) for (const l of j.legs) if ('coords' in l) for (const c of l.coords) b.extend(c); if (!b.isEmpty()) map.fitBounds(b, { padding: pad(), duration: 700, maxZoom: 16, pitch: 0, bearing: 0 }); }
 function draw(j: Journey | null, alts: Journey[] = []) {
@@ -309,8 +313,8 @@ async function boot() {
   setupTiles('data/', idx); const [m] = await Promise.all([call('init', city)]); meta = m; setTz(m.tz); routeIdx = new Map(m.routes.map((r: any, i: number) => [r.id, i])); say(92);
   const n = now(); S.date = n.date; S.secs = n.secs; if (n.secs > 0.4 * 3600 && n.secs < 5.6 * 3600) { S.mode = 'at'; S.secs = 8.5 * 3600; }   // few buses run in the small hours
   if (p.has('at')) { const [d, h] = p.get('at')!.split('T'); S.mode = 'at'; S.date = d!; const [a, b] = h!.split(':').map(Number); S.secs = a! * 3600 + b! * 60; }
-  const [s, w, no, e] = m.box; map = new GLMap({ container: 'map', style: mapStyle(LOOK[theme()], CREDIT), center: [-71.04, 42.372], zoom: 12.4, minZoom: 10, maxZoom: 18.5, maxBounds: [[w - 0.12, s - 0.08], [e + 0.12, no + 0.08]], attributionControl: false, fadeDuration: 150 });
-  map.addControl(new AttributionControl({ compact: true }), 'bottom-right'); map.once('idle', () => { if (phone()) document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'); });
+  const [s, w, no, e] = m.box; if (!hasGL) { map = idle; $('#map').innerHTML = '<p>The map needs WebGL, which is switched off in this browser. Planning, times and directions still work.</p>'; } else map = new GLMap({ container: 'map', style: mapStyle(LOOK[theme()], CREDIT), center: [-71.04, 42.372], zoom: 12.4, minZoom: 10, maxZoom: 18.5, maxBounds: [[w - 0.12, s - 0.08], [e + 0.12, no + 0.08]], attributionControl: false, fadeDuration: 150 });
+  if (hasGL) map.addControl(new AttributionControl({ compact: true }), 'bottom-right'); map.once('idle', () => { if (phone()) document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'); });
   map.on('style.load', () => { for (const k of Object.keys(store)) (map.getSource(k) as any)?.setData(store[k]); }); const restyle = () => map.setStyle(mapStyle(LOOK[theme()], CREDIT)); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', restyle); new MutationObserver(restyle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   map.on('contextmenu', x => openMenu(x.point.x, x.point.y, { lat: x.lngLat.lat, lon: x.lngLat.lng })); map.on('click', async x => { closeMenu(); if (S.pickField) { const f = S.pickField, q = { lat: x.lngLat.lat, lon: x.lngLat.lng }; if (!inBox(q)) return toast('That’s outside the area this demo covers.'); S.pickField = ''; setSheet('mid'); setPlace(f, { ...q, name: await call('nameAt', q) }); } });
   let hold = 0; map.on('touchstart', x => { clearTimeout(hold); if (x.points.length === 1) hold = window.setTimeout(() => openMenu(x.point.x, x.point.y, { lat: x.lngLat.lat, lon: x.lngLat.lng }), 550); }); for (const k of ['touchmove', 'touchend', 'movestart'] as const) map.on(k as any, () => clearTimeout(hold)); map.on('dragstart', () => { if (go) go.follow = false; closeMenu(); });
@@ -320,5 +324,5 @@ async function boot() {
   void tickCars(); setInterval(tickCars, 1000); setInterval(() => paintCars(), 200); setInterval(tickLive, 12000); setInterval(() => { if (S.view === 'plan' && S.mode === 'now' && !S.busy && !S.field && !document.hidden) void refreshLive(false).then(() => plan(true)); }, 45000); setInterval(() => { if (S.live === 'off' && !document.hidden) void connect(); }, 120000);
   (window as any).route = { S, get go() { return go; }, map, call };
 }
-boot().catch(e => { console.error(e); $('#loading').innerHTML = '<p>The city data didn’t load. Check the connection and open Route again.</p>'; });
+boot().catch(e => { console.error(e); $('#loading').innerHTML = '<p>Route couldn’t start. Check the connection and open it again.</p>'; });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !(window as any).RouteNative) navigator.serviceWorker.register('sw.js').catch(() => {});

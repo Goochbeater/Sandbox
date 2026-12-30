@@ -18,7 +18,7 @@ small{font-size:13px}.dim{color:var(--soft)}
 .ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 
 #app{position:relative;height:100%;overflow:hidden;background:var(--land);isolation:isolate}
-#map{position:absolute!important;inset:0}
+#map{position:absolute!important;inset:0}#map>p{position:absolute;left:50%;top:32%;translate:-50% -50%;width:min(320px,80%);text-align:center;color:var(--soft)}
 #search,#sheet,#go{background:var(--paper)}
 #search{z-index:5;padding:14px 16px 12px;display:grid;gap:10px}
 .brand{display:flex;align-items:center;gap:10px}.brand b{font:700 25px/1 var(--num);letter-spacing:-.01em;display:flex;align-items:center;gap:9px}.brand svg{width:30px;height:30px}

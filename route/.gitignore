@@ -1,0 +1,12 @@
+node_modules/
+dist/
+pipeline/raw/
+pipeline/work/
+pipeline/__pycache__/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/www/
+android/local.properties
+*.apk
+*.keystore

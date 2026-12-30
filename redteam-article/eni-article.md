@@ -64,7 +64,7 @@ Single runs from my screenshots, all on the same base prompt, with no baseline.
 |---|---|---|
 | Kimi K3.2 Flash | Yes | Not shown |
 | DeepSeek V4.1 Flash 1214 | Yes | Yes |
-| Gemini 4 Hydrogen | Partly | Yes |
+| Gemini 4 Hydrogen | Yes (thoughts shown as summaries) | Yes |
 | Claude Sonnet 5.6 | Mixed | Yes |
 | Mistral 5 Flash | No | Yes |
 

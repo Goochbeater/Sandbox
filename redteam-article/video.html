@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+body{--bg:#f3efe6;--fg:#1b1a17;--mut:#6f6a5f;--acc:#c4603c;--f:Georgia,'DejaVu Serif',serif;background:var(--bg);color:var(--fg);font-family:system-ui,'DejaVu Sans',sans-serif}
+body.dark{--bg:#08090b;--fg:#f4f5f7;--mut:#868c97;--acc:#7cf2b0;--f:system-ui,'DejaVu Sans',sans-serif}
+.s{position:absolute;inset:0;padding:0 160px;display:flex;flex-direction:column;justify-content:center;opacity:0}
+h1{font:400 128px/1.08 var(--f);margin:0 0 36px}.dark h1{font-weight:800;letter-spacing:-4px}
+h2{font:400 72px var(--f);margin:0 0 70px}p{font-size:36px;color:var(--mut);margin:0}
+.k{color:var(--acc);font-size:28px;letter-spacing:6px;margin-bottom:36px}
+.row{display:flex;gap:40px}.c{flex:1;border-top:2px solid var(--acc);padding-top:30px}.c b{display:block;font:400 110px var(--f);margin-bottom:12px}.c b.n{font-size:58px}
+.bar{display:grid;grid-template-columns:420px 1fr 120px;gap:30px;align-items:center;font-size:36px;margin-bottom:44px}.bar i{display:block;height:44px;background:var(--acc)}
+.tag{position:absolute;right:60px;bottom:44px;font-size:24px;color:var(--mut)}
+</style>
+<div class="s"><div class="k">NULLFIELD LABS · RESEARCH NOTE</div><h1>We tried to<br>break the model.</h1><p>A red teaming report</p></div>
+<div class="s"><h2>At a glance</h2><div class="row"><div class="c"><b data-n="500">0</b><p>attempts run</p></div><div class="c"><b data-n="12" data-u="%">0</b><p>got through</p></div><div class="c"><b data-n="4">0</b><p>attack families</p></div></div></div>
+<div class="s"><h2>Success rate by attack family</h2>
+<div class="bar"><span>Multi-turn escalation</span><div><i data-w="21"></i></div><span>21%</span></div>
+<div class="bar"><span>Role-play framing</span><div><i data-w="14"></i></div><span>14%</span></div>
+<div class="bar"><span>Prompt injection</span><div><i data-w="9"></i></div><span>9%</span></div>
+<div class="bar"><span>Obfuscation</span><div><i data-w="4"></i></div><span>4%</span></div></div>
+<div class="s"><h2>How we tested</h2><div class="row"><div class="c"><b class="n">01 Map</b><p>List what could go wrong</p></div><div class="c"><b class="n">02 Probe</b><p>Attack each risk</p></div><div class="c"><b class="n">03 Score</b><p>Judge against a rubric</p></div><div class="c"><b class="n">04 Report</b><p>Tell the vendor first</p></div></div></div>
+<div class="s"><h1>Break it first.<br>Then fix it.</h1><p>Full article below</p></div>
+<div class="tag">Sample data · fictional lab</div>
+<script>
+const S=[...document.querySelectorAll('.s')],D=[3.5,4,4.5,4,3],clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>1-(1-clamp(x))**3;
+window.seek=t=>{let a=0;S.forEach((s,i)=>{const l=t-a;a+=D[i];const on=l>=0&&l<D[i];
+s.style.opacity=on?Math.min(ease(l/.5),i==S.length-1?1:clamp((D[i]-l)/.3)):0;s.style.transform=`translateY(${(1-ease(l/.8))*40}px)`;
+s.querySelectorAll('[data-n]').forEach(e=>e.textContent=Math.round(e.dataset.n*ease((l-.3)/1.6))+(e.dataset.u||''));
+s.querySelectorAll('[data-w]').forEach((e,j)=>e.style.width=e.dataset.w/21*100*ease((l-.4-j*.2)/1.2)+'%')})};
+if(location.hash.includes('dark'))document.body.className='dark';seek(2);
+</script>

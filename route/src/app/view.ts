@@ -80,7 +80,7 @@ export function why(a: any, end: 'on' | 'off', j: Journey): string {
   if (!a) return ''; const rows = a[end] as any[], col = hex('#' + (end === 'on' ? a.onColor : a.offColor)), key = end === 'on' ? 'leave' : 'reach', b = rows.findIndex(r => r.best); if (b < 0) return '';
   const base = rows[b][key], extra = (r: any) => (end === 'on' ? base - r.leave : r.reach - base) / 60;
   // keep the window readable: the neighbourhood of the choice
-  const lo = Math.max(0, b - 5), hi = Math.min(rows.length, Math.max(b + 6, lo + 9)), show = rows.slice(lo, hi), top = Math.max(4, Math.min(20, ...[Math.max(...show.filter(r => r.ok && !r.late).map(extra))]));
+  const first = rows.findIndex(r => r.ok && !r.late), lo = Math.max(0, b - 5, Math.min(b, first - 1)), last = rows.findLastIndex(r => r.ok && !r.late), hi = Math.min(rows.length, Math.max(b + 6, lo + 9), Math.max(b, last) + 3), show = rows.slice(lo, hi), top = Math.max(4, Math.min(20, ...[Math.max(...show.filter(r => r.ok && !r.late).map(extra))]));
   const nx = rows.slice(b + 1).find(r => r.ok), pv = rows.slice(0, b).reverse().find(r => r.ok), m = (s: number) => { const x = Math.round(s / 60); return x < 1 ? 'under a minute' : `${x} min`; }; let say = '';
   if (end === 'off') {
     if (nx) { const v = nx.at - rows[b].at, g = rows[b].get - nx.get; say = g > 0 ? `Staying on to ${nx.name} costs ${m(v)} aboard and saves only ${m(g)} of getting there.` : `Staying on to ${nx.name} costs ${m(v)} aboard and takes you farther from where you're going.`; }

@@ -262,7 +262,7 @@ const goShell = () => { $('#gotop').innerHTML = '<div class="turn" id="gt-turn">
 // ---------------------------------------------------------------- actions
 document.addEventListener('click', async e => {
   const b = (e.target as Element).closest<HTMLElement>('[data-act]'); if (!b) return; const { act, k, v, id } = b.dataset as Record<string, string>;
-  if (act === 'open') void open(id!); else if (act === 'back') { S.view = 'plan'; S.sel = null; render(); draw(S.res?.journeys[0] ?? S.res?.bike ?? null, S.res?.journeys.slice(1)); const x = S.res?.journeys[0] ?? S.res?.bike; if (x) fit([x]); }
+  if (act === 'open') void open(id!); else if (act === 'back') { S.view = 'plan'; S.sel = null; setSheet('mid'); render(); draw(S.res?.journeys[0] ?? S.res?.bike ?? null, S.res?.journeys.slice(1)); const x = S.res?.journeys[0] ?? S.res?.bike; if (x) fit([x]); }
   else if (act === 'hit') void pickHit(+k!); else if (act === 'sample') { const s = SAMPLES[+k!]!; S.from = s[0]; S.to = s[1]; S.res = null; void plan(); }
   else if (act === 'swap') { [S.from, S.to] = [S.to, S.from]; S.res = null; void plan(); }
   else if (act === 'when') { S.view = S.view === 'when' ? 'plan' : 'when'; if (!S.date) { S.date = now().date; S.secs = now().secs; } if (S.view === 'when') setSheet('mid'); render(); } else if (act === 'opts') { S.view = S.view === 'prefs' ? 'plan' : 'prefs'; if (S.view === 'prefs') setSheet('full'); render(); }

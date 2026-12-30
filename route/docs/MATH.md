@@ -150,7 +150,7 @@ Other tests check that no plan breaks a bike rule, that journeys are continuous 
 
 | Weekday departure | Combination beats both riding all the way and transit alone | Median time saved against transit alone |
 |---|---|---|
-| 12:30 pm | 52% of trips | 13 min |
+| 12:30 pm | 53% of trips | 13 min |
 | 8:15 am (bikes banned on most trains) | 28% of trips | 9 min |
 
 These are modelled times from the timetable, not measured trips.

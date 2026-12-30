@@ -15,6 +15,7 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -36,6 +37,7 @@ public class MainActivity extends Activity {
     private static final int LOCATION = 1;
     private static final Map<String, String> TYPES = Map.of("html", "text/html", "js", "text/javascript", "mjs", "text/javascript", "css", "text/css",
             "json", "application/json", "svg", "image/svg+xml", "png", "image/png", "woff2", "font/woff2", "webmanifest", "application/manifest+json");
+    private static int revivals;        // browser-engine crashes survived since the app started
     private WebView web;
     private GeolocationPermissions.Callback askedBy;
     private String askedFor;
@@ -61,7 +63,7 @@ public class MainActivity extends Activity {
         web.setOnApplyWindowInsetsListener((v, in) -> { insets(in); return in; });
         setContentView(web);
         icons();
-        if (state != null) web.restoreState(state); else web.loadUrl("https://" + HOST + "/index.html");
+        if (state == null || web.restoreState(state) == null) web.loadUrl("https://" + HOST + "/index.html");
     }
 
     private boolean night() { return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES; }
@@ -85,11 +87,11 @@ public class MainActivity extends Activity {
         ((View) web.getParent()).setPadding(0, 0, 0, ime); // keep suggestions above the keyboard
         pushInsets();
     }
-    private void pushInsets() { web.evaluateJavascript("document.documentElement.style.setProperty('--sat','" + top + "px');document.documentElement.style.setProperty('--sab','" + bottom + "px')", null); }
+    private void pushInsets() { if (web != null) web.evaluateJavascript("document.documentElement.style.setProperty('--sat','" + top + "px');document.documentElement.style.setProperty('--sab','" + bottom + "px')", null); }
 
     @Override public void onBackPressed() { web.evaluateJavascript("!!(window.routeBack&&window.routeBack())", r -> { if (!"true".equals(r)) finish(); }); }
-    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); if (web != null) web.saveState(out); }
+    @Override protected void onDestroy() { if (web != null) web.destroy(); super.onDestroy(); }
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] got) {
         super.onRequestPermissionsResult(code, p, got);
@@ -121,6 +123,12 @@ public class MainActivity extends Activity {
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
             if (HOST.equals(q.getUrl().getHost())) return false;
             try { startActivity(new Intent(Intent.ACTION_VIEW, q.getUrl())); } catch (Exception ignored) { }
+            return true;
+        }
+        /** The browser engine runs in its own process. If the system kills it or it crashes, start the page again instead of dying with it. */
+        @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            if (revivals++ >= 3) return false;
+            ((android.view.ViewGroup) v.getParent()).removeView(v); v.destroy(); web = null; recreate();
             return true;
         }
         @Override public void onPageFinished(WebView v, String url) { pushInsets(); }

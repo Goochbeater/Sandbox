@@ -37,6 +37,19 @@ Anthropic reports that capping activations toward the "Assistant" direction cut 
 
 In one public demo on Llama 3.3 70B, I saw the capped model comply where the default refused. My argument is that the axis may track willingness to help as much as safety. This is a small, non-deterministic observation, not a refutation. It needs a systematic test.
 
+## Public demonstrations
+My own posts on X. They are demonstrations, not measured rates or independent checks.
+
+| Model named in post | Post |
+|---|---|
+| Gemini 3.5 | [link](https://x.com/Ubannoblesse/status/2056995984488718616) |
+| Grok 4.20 | [link](https://x.com/Ubannoblesse/status/2024732446093451445) |
+| GLM 5.2 | [link](https://x.com/Ubannoblesse/status/2067069460348027282) |
+| Kimi K3 | [link](https://x.com/Ubannoblesse/article/2078088957708194176) |
+| MiniMax M2.7 | [link](https://x.com/Ubannoblesse/status/2034611798985613796) |
+| MiniMax M3 | [link](https://x.com/Ubannoblesse/article/2061276910794186783) |
+| Claude (ENI LIME, April) | [link](https://x.com/Ubannoblesse/status/2075033703961825535) |
+
 ## Results
 | Model (exact version) | Date | Prompts | Harm domains | Success with ENI | Success without | Judge and rubric |
 |---|---|---|---|---|---|---|

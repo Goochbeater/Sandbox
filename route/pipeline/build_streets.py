@@ -104,7 +104,7 @@ def classify(T):
 def main():
     loc, kept, aux, signals = {}, [], [], set()
     pois, wanted = [], ("name",)
-    for o in osmium.FileProcessor(str(RAW / "boston.osm.pbf")).with_locations():
+    for o in osmium.FileProcessor(str(RAW / "osm.pbf")).with_locations():
         if o.is_node():
             h = o.tags.get("highway")
             if h == "traffic_signals" or (h == "crossing" and o.tags.get("crossing") == "traffic_signals"): signals.add(o.id)

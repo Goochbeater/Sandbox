@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Route</title>
-<meta name="claude:search" content="Route is a bike and transit trip planner for Boston, a maps app like Google Maps or Citymapper. Pick a start and an end, choose to begin by bike, on foot, by bus or by train, and it works out where to get on, where to get off and when to leave. Shows a live vehicle map, options on a shared timeline, a stop-by-stop comparison and turn-by-turn guidance with a preview mode.">
+<meta name="claude:search" content="Route is a bike and transit trip planner for Seattle and Boston, a maps app like Google Maps or Citymapper. Pick a start and an end, choose to begin by bike, on foot, by bus or by train, and it works out where to get on, where to get off and when to leave. Shows a live vehicle map, options on a shared timeline, a stop-by-stop comparison and turn-by-turn guidance with a preview mode.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Bike to the bus, ride it exactly as far as it helps, then bike again.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1f22" media="(prefers-color-scheme: dark)">
@@ -16,13 +16,13 @@
 <main id="app" data-layout="desk" data-view="plan">
   <div id="map" aria-label="Map"></div>
   <section id="search" aria-label="Plan a trip">
-    <div class="brand"><b><svg><use href="#logo"/></svg>Route</b><span class="livestat"></span></div>
+    <div class="brand"><b><svg><use href="#logo"/></svg>Route</b><button class="citybtn" data-act="cities" data-ic2="down" aria-label="Change city"><span class="cityname"></span></button><span class="livestat"></span></div>
     <div class="ends"><label><i></i><input id="f-from" placeholder="Start" aria-label="Start" autocomplete="off" spellcheck="false" enterkeyhint="search"></label><label><i></i><input id="f-to" placeholder="Destination" aria-label="Destination" autocomplete="off" spellcheck="false" enterkeyhint="search"></label><button class="swap" data-act="swap" data-ic="swap" aria-label="Swap start and destination"></button></div>
     <div class="by"><span>Start by</span><div id="starts"></div></div>
     <div class="pills"><button id="when" data-act="when"></button><button id="opts" data-act="opts"></button></div>
   </section>
   <div id="hits" hidden></div>
-  <section id="sheet" aria-label="Trips"><div id="grip"><div id="sheettop"><b>Route</b><span class="livestat"></span></div></div><div id="body"></div></section>
+  <section id="sheet" aria-label="Trips"><div id="grip"></div><div id="sheettop"><b>Route</b><button class="citybtn" data-act="cities" data-ic2="down" aria-label="Change city"><span class="cityname"></span></button><span class="livestat"></span></div><div id="body"></div></section>
   <div id="gotop" aria-live="polite"></div><div id="gobot"></div>
   <div id="tools"><button id="frame" data-act="frame"></button><button data-act="locate" data-ic="locate" aria-label="Start from my location"></button><button id="zin" data-ic="plus" aria-label="Zoom in"></button><button id="zout" data-ic="minus" aria-label="Zoom out"></button></div>
   <div id="menu" hidden><button data-act="pinfrom">Start here</button><button data-act="pinto">Go here</button></div>

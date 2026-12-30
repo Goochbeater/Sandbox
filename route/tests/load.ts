@@ -6,7 +6,7 @@ import { bikeOk, buildDay, type Day } from '../src/engine/timetable.ts';
 import { longest, Streets } from '../src/engine/street.ts';
 import { DOCK, Engine, handling, LOCKUP, type Seed, type Spec, UNLOCK } from '../src/engine/search.ts';
 
-const b = readFileSync(new URL('../public/data/city.bin', import.meta.url));
+const b = readFileSync(new URL(`../public/data/${process.env.CITY ?? 'boston'}/city.bin`, import.meta.url));
 export const city = new City(readPack(await gunzip(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)));
 export const engine = (stress = 4, rider = 'steady') => { const w = city.weights(RIDERS[rider]!, stress); return new Engine(city, w, new Streets(city, longest(w.ride, w.push, w.walk)), city.docks); };
 export const PLACES: Record<string, LL> = {
@@ -24,6 +24,7 @@ export function reference(sp: Spec, day: Day, from: Seed[], to: Seed[], t0: numb
   const share = sp.rest === 'share';
   const layer = (k: number) => { const m = k === 0 ? sp.first : sp.rest; return m === 'ride' || m === 'lock' ? w.ride : m === 'push' ? w.push : w.walk; };
   const PH = share ? 3 : 1, idx = (n: number, k: number, ph: number) => (n * (K + 1) + k) * PH + ph;
+  const here = new Map<number, number>();   // bikes unlocked on the spot: putting one straight back is not a ride
   const dist = new Map<number, number>(), heap: [number, number][] = [];
   const push = (t: number, s: number) => { if (t >= maxT || t >= (dist.get(s) ?? INF)) return; dist.set(s, t); heap.push([t, s]); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p]![0] <= heap[i]![0]) break; [heap[p], heap[i]] = [heap[i]!, heap[p]!]; i = p; } };
   const pop = () => { const r = heap[0]!, x = heap.pop()!; if (heap.length) { heap[0] = x; let i = 0; for (;;) { let m = i; for (const q of [2 * i + 1, 2 * i + 2]) if (q < heap.length && heap[q]![0] < heap[m]![0]) m = q; if (m === i) break;[heap[m], heap[i]] = [heap[i]!, heap[m]!]; i = m; } } return r; };
@@ -43,7 +44,7 @@ export function reference(sp: Spec, day: Day, from: Seed[], to: Seed[], t0: numb
       const okHere = !share || (ph === 0 && !mustBike) || ph === 2;
       if (okHere && !(k === 0 && !sp.direct)) for (const g of to) if (e.seedNode(g) === n && W[g.d]! < INF) out[k] = Math.min(out[k], t + cost0(g, W));
       for (let a = c.adjOff[n]!; a < c.adjOff[n + 1]!; a++) { const d = c.adj[a]!; if (W[d]! < INF) push(t + W[d]!, idx(c.head(d), k, ph)); }
-      if (share && !(k === 0 && sp.first === 'walk')) for (const d of dockAt.get(n) ?? []) { if (ph === 0 && e.docks[d]!.bikes >= sp.minBikes) push(t + UNLOCK, idx(n, k, 1)); if (ph === 1 && e.docks[d]!.free >= sp.minBikes) push(t + DOCK, idx(n, k, 2)); }
+      if (share && !(k === 0 && sp.first === 'walk')) for (const d of dockAt.get(n) ?? []) { if (ph === 0 && e.docks[d]!.bikes >= sp.minBikes) { const q = idx(n, k, 1); if (t + UNLOCK < (dist.get(q) ?? INF)) here.set(q, t + UNLOCK); push(t + UNLOCK, q); } if (ph === 1 && here.get(s) !== t && e.docks[d]!.free >= sp.minBikes) push(t + DOCK, idx(n, k, 2)); }
       if (okHere && k < K) for (const l of lkBy.get(n) ?? []) { const lock = k === 0 && sp.first === 'lock'; if (lock && !c.rack[c.lkStop[l]!]) continue; push(t + c.lkIn[l]! + (lock ? LOCKUP : 0), idx(STOP + c.lkStop[l]!, k, 0)); }
     } else if (n < STOP + c.nS) {                       // on the platform, ready to board vehicle k+1
       const st = n - STOP; if (sp.bike === 'full' && c.noBike[st]) continue;

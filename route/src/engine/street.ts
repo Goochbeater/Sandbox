@@ -13,14 +13,14 @@ export class Streets {
     this.heads = new Int32Array(this.size).fill(-1); this.nodeOf = new Int32Array(1 << 16); this.nextOf = new Int32Array(1 << 16);
   }
   /**
-   * @param w      weight per directed edge
+   * @param w      weights in adjacency order
    * @param back   true: walk the graph against the arrows (times are mirrored)
    * @param best   shared best-known time per node; a node is only entered if it improves on it
    * @param limit  () => current bound; nothing at or beyond it is explored
    * @param cap    longest allowed leg
    */
-  run(w: Int32Array, back: boolean, sources: Source[], best: Int32Array, limit: () => number, cap = INF, onSettle?: (node: number, t: number) => void, into?: Field): Field {
-    const c = this.c, F = into ?? newField(c), { dist, par, org } = F, mask = this.size - 1, heads = this.heads;
+  run(w: { out: Int32Array; into: Int32Array }, back: boolean, sources: Source[], best: Int32Array, limit: () => number, cap = INF, onSettle?: (node: number, t: number) => void, into?: Field): Field {
+    const c = this.c, F = into ?? newField(c), { dist, par, org } = F, mask = this.size - 1, heads = this.heads, W = back ? w.into : w.out, { adjOff, adjHead, adj } = c, flip = back ? 1 : 0;
     let nodeOf = this.nodeOf, nextOf = this.nextOf, top = 0, live = 0, si = 0;
     const order = sources.map((_, i) => i).sort((a, b) => sources[a]!.t - sources[b]!.t);
     if (!order.length) return F;
@@ -43,11 +43,10 @@ export class Streets {
         if (dist[u] === now) {
           dist[u] = now; this.settled++;
           if (onSettle) onSettle(u, now);
-          for (let k = c.adjOff[u]!, e = c.adjOff[u + 1]!; k < e; k++) {
-            const d = c.adj[k]!, x = back ? w[d ^ 1]! : w[d]!;
-            if (x >= INF) continue;
-            const v = c.head(d), t = now + x;
-            if (t < best[v]! && t - org[u]! <= cap) { best[v] = dist[v] = t; par[v] = back ? d ^ 1 : d; org[v] = org[u]!; push(v, t); }
+          const org0 = org[u]!, last = org0 + cap;
+          for (let k = adjOff[u]!, e = adjOff[u + 1]!; k < e; k++) {
+            const t = now + W[k]!, v = adjHead[k]!;            // unusable directions weigh INF and fail both tests
+            if (t < best[v]! && t <= last) { best[v] = dist[v] = t; par[v] = adj[k]! ^ flip; org[v] = org0; push(v, t); }
           }
         }
         q = heads[now & mask]!;

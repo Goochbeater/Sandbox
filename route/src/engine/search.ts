@@ -15,7 +15,8 @@ import { type Field, newField, type Source, Streets } from './street.ts';
 
 export type StreetMode = 'ride' | 'push' | 'walk' | 'share' | 'shareBike' | 'lock';
 export type BikePolicy = 'full' | 'fold' | 'none';
-export interface Weights { ride: Int32Array; push: Int32Array; walk: Int32Array }
+type Lay = { out: Int32Array; into: Int32Array };
+export interface Weights { ride: Int32Array; push: Int32Array; walk: Int32Array; lay: { ride: Lay; push: Lay; walk: Lay } }
 export interface Spec {
   first: StreetMode;          // leg from the door to the first vehicle
   rest: StreetMode;           // every later leg
@@ -53,8 +54,10 @@ export class Engine {
   c: City; w: Weights; st: Streets; docks: Dock[];
   private lkByStop: Uint32Array; private xfByA: number[][]; private xfByB: number[][];
   stats = { settled: 0, scans: 0, ms: 0 };
+  /** Stops that are shut right now: nobody gets on or off there. */
+  closed: Uint8Array;
   constructor(c: City, w: Weights, st: Streets, docks: Dock[]) {
-    this.c = c; this.w = w; this.st = st; this.docks = docks;
+    this.c = c; this.w = w; this.st = st; this.docks = docks; this.closed = new Uint8Array(c.nS);
     this.lkByStop = new Uint32Array(c.nS + 1); for (const s of c.lkStop) this.lkByStop[s + 1]!++; for (let i = 0; i < c.nS; i++) this.lkByStop[i + 1]! += this.lkByStop[i]!;
     this.xfByA = Array.from({ length: c.nS }, () => []); this.xfByB = Array.from({ length: c.nS }, () => []);
     c.xfA.forEach((a, i) => { this.xfByA[a]!.push(i); this.xfByB[c.xfB[i]!]!.push(i); });
@@ -67,25 +70,44 @@ export class Engine {
   /** One street step. For bike share it is walk -> dock -> ride -> dock -> walk; otherwise a single search. */
   private step(mode: StreetMode, back: boolean, s1: Source[], src: number[], bestA: Int32Array, bestB: Int32Array, bestC: Int32Array, limit: () => number, cap: number, walkCap: number, minBikes: number, settle?: (n: number, t: number) => void): Step {
     const layer = Engine.layerOf(mode), c = this.c;
-    if (mode !== 'share' && mode !== 'shareBike') { const w1 = this.st.run(this.w[layer], back, s1, bestA, limit, cap, settle); this.stats.settled += this.st.settled; return { w1, layer, s1, src }; }
+    if (mode !== 'share' && mode !== 'shareBike') { const w1 = this.st.run(this.w.lay[layer], back, s1, bestA, limit, cap, settle); this.stats.settled += this.st.settled; return { w1, layer, s1, src }; }
     const need = mode === 'shareBike';
-    const w1 = this.st.run(this.w.walk, back, s1, bestA, limit, walkCap, need ? undefined : settle); this.stats.settled += this.st.settled;
+    const w1 = this.st.run(this.w.lay.walk, back, s1, bestA, limit, walkCap, need ? undefined : settle); this.stats.settled += this.st.settled;
     const sb: Source[] = [], dk: number[] = [], s2: Source[] = [], dk2: number[] = [];
     this.docks.forEach((d, i) => { const t = w1.dist[d.node]!; if (t < INF && (back ? d.free : d.bikes) >= minBikes) { sb.push({ node: d.node, t: t + (back ? DOCK : UNLOCK) }); dk.push(i); } });
-    const b = this.st.run(this.w.ride, back, sb, bestB, limit, cap); this.stats.settled += this.st.settled;
+    const b = this.st.run(this.w.lay.ride, back, sb, bestB, limit, cap); this.stats.settled += this.st.settled;
     this.docks.forEach((d, i) => { const t = b.dist[d.node]!; if (t < INF && b.par[d.node]! >= 0 && (back ? d.bikes : d.free) >= minBikes) { s2.push({ node: d.node, t: t + (back ? UNLOCK : DOCK) }); dk2.push(i); } });
     // after docking you cannot take another bike on this leg, so these labels may be pruned by "not yet ridden" ones but never the reverse
     if (!need) for (let n = 0; n < c.nN; n++) if (w1.dist[n]! < bestC[n]!) bestC[n] = w1.dist[n]!;
-    const w2 = this.st.run(this.w.walk, back, s2, bestC, limit, walkCap, settle); this.stats.settled += this.st.settled;
+    const w2 = this.st.run(this.w.lay.walk, back, s2, bestC, limit, walkCap, settle); this.stats.settled += this.st.settled;
     return { w1, b, w2, layer, s1, sb, s2, src, dk, dk2 };
   }
   private label(s: Step, mode: StreetMode, n: number) { const b = s.w2 ? s.w2.dist[n]! : INF; return mode === 'shareBike' ? b : Math.min(b, s.w1.dist[n]!); }
 
+  private zeros = new Map<string, Step>();
+  forget() { this.zeros.clear(); }
+  /**
+   * The street leg that touches one end of the trip, counted from zero. Street times do not depend on the clock, so
+   * every variant of a plan (and the stop-by-stop analysis) shares this one search and only shifts it in time.
+   */
+  private zero(mode: StreetMode, back: boolean, seeds: Seed[], sp: Pick<Spec, 'cap' | 'walkCap' | 'minBikes'>): Step {
+    const layer = Engine.layerOf(mode), shared = mode === 'share' || mode === 'shareBike', key = [mode === 'lock' ? 'ride' : mode, back, seeds.map(s => `${s.d}:${s.part}`).join(), shared ? `${sp.cap}:${sp.walkCap}:${sp.minBikes}` : layer === 'walk' ? sp.cap : ''].join('|');
+    let z = this.zeros.get(key);
+    if (!z) {
+      const inf = () => new Int32Array(this.c.nN).fill(INF), src = seeds.map(s => ({ node: this.seedNode(s), t: this.seedCost(s, layer), leg: 0 })).filter(s => s.t < INF);
+      z = this.step(mode, back, src, src.map((_, i) => -i - 1), inf(), inf(), inf(), () => INF, shared || layer === 'walk' ? sp.cap : INF, sp.walkCap, sp.minBikes);
+      if (this.zeros.size >= 8) this.zeros.delete(this.zeros.keys().next().value!); this.zeros.set(key, z);
+    }
+    return z;
+  }
+  private shift(z: Step, t0: number, cap: number): Step {
+    const mv = (F: Field): Field => { const a = F.dist, dist = new Int32Array(a.length); for (let i = 0; i < a.length; i++) { const t = a[i]!; dist[i] = t >= INF || t > cap ? INF : t + t0; } return { dist, par: F.par, org: F.org }; };
+    const whole = (F: Field): Field => { const a = F.dist, dist = new Int32Array(a.length); for (let i = 0; i < a.length; i++) dist[i] = a[i]! >= INF ? INF : a[i]! + t0; return { dist, par: F.par, org: F.org }; };
+    return z.w2 ? { ...z, w1: whole(z.w1), b: whole(z.b!), w2: whole(z.w2) } : { ...z, w1: mv(z.w1) };
+  }
   /** Time from every node to (back) or from (forward) a point, with no bound but `max`. Used for the get-on / get-off analysis. */
   field(mode: StreetMode, back: boolean, seeds: Seed[], max: number, sp: Pick<Spec, 'cap' | 'walkCap' | 'minBikes'>) {
-    const c = this.c, fresh = () => new Int32Array(c.nN).fill(INF), layer = Engine.layerOf(mode);
-    const src = seeds.map(s => ({ node: this.seedNode(s), t: this.seedCost(s, layer), leg: 0 })).filter(s => s.t < INF);
-    const st = this.step(mode, back, src, src.map((_, i) => -i - 1), fresh(), fresh(), fresh(), () => max, sp.cap, sp.walkCap, sp.minBikes);
+    const st = this.shift(this.zero(mode, back, seeds, sp), 0, Math.min(max, sp.cap));
     return { at: (n: number) => this.label(st, mode, n), step: st, mode, back, seeds };
   }
 
@@ -102,14 +124,15 @@ export class Engine {
     let hitT = INF, hitI = -1;
     const watch = (n: number, t: number) => { for (let i = 0; i < 2; i++) if (toNodes[i] === n && t + toCost[i]! < hitT) { hitT = t + toCost[i]!; hitI = i; if (hitT < goal) goal = hitT; } };
     const steps: Step[] = [], readies: Ready[] = [], alights: Alight[] = [], alightsF: Alight[] = [];
-    let bA = inf(), bB = inf(), bC = inf();
+    let bA: Int32Array = inf(), bB: Int32Array = inf(), bC: Int32Array = inf();
     let bestReady = new Int32Array(c.nS).fill(INF), bestAlight = new Int32Array(c.nS).fill(INF);
-    const layer0 = Engine.layerOf(begin);
-    const src0 = from.map(s => ({ node: this.seedNode(s), t: t0 + this.seedCost(s, layer0), leg: t0 })).filter(s => s.t < INF);
     // round 0: leave the door
-    let ids: number[] = src0.map((_, i) => -i - 1);
-    if (aboard) { src0.length = 0; ids = []; for (const a of aboard.stops) for (let l = this.lkByStop[a.stop]!; l < this.lkByStop[a.stop + 1]!; l++) { src0.push({ node: c.lkNode[l]!, t: a.t + c.lkOut[l]!, leg: a.t }); ids.push(l); } }
-    const s0 = this.step(begin, back, src0, ids, bA, bB, bC, lim, cap, sp.walkCap, sp.minBikes);
+    let s0: Step;
+    if (aboard) { const src: Source[] = [], ids: number[] = []; for (const a of aboard.stops) for (let l = this.lkByStop[a.stop]!; l < this.lkByStop[a.stop + 1]!; l++) { src.push({ node: c.lkNode[l]!, t: a.t + c.lkOut[l]!, leg: a.t }); ids.push(l); } s0 = this.step(begin, back, src, ids, bA, bB, bC, lim, cap, sp.walkCap, sp.minBikes); }
+    else {
+      s0 = this.shift(this.zero(begin, back, from, sp), t0, cap); bA = s0.w1.dist.slice();
+      if (s0.w2) { bB = s0.b!.dist.slice(); bC = s0.w2.dist.slice(); if (begin === 'share') for (let n = 0; n < c.nN; n++) if (bA[n]! < bC[n]!) bC[n] = bA[n]!; }
+    }
     steps.push(s0);
     if (sp.direct) {
       // the no-vehicle trip is a first leg that happens to reach the goal
@@ -135,7 +158,7 @@ export class Engine {
     const scan = (rd: Ready, mask: number, best: Int32Array): Alight => {
       const o: Alight = { t: new Int32Array(c.nS).fill(INF), line: new Int32Array(c.nS), trip: new Int32Array(c.nS), board: new Int16Array(c.nS), pos: new Int16Array(c.nS), hit: [] };
       const firstPos = new Map<number, number>();
-      for (const s of rd.hit) { if (sp.bike === 'full' && c.noBike[s]) continue; for (let k = L.byStopOff[s]!; k < L.byStopOff[s + 1]!; k++) { const l = L.byStopLine[k]!, p = L.byStopPos[k]!, q = firstPos.get(l); if (q === undefined || p < q) firstPos.set(l, p); } }
+      for (const s of rd.hit) { if (this.closed[s] || sp.bike === 'full' && c.noBike[s]) continue; for (let k = L.byStopOff[s]!; k < L.byStopOff[s + 1]!; k++) { const l = L.byStopLine[k]!, p = L.byStopPos[k]!, q = firstPos.get(l); if (q === undefined || p < q) firstPos.set(l, p); } }
       for (const [l, p0] of firstPos) {
         const pat = L.pat[l]!, kind = KINDS.indexOf(c.routes[c.pRoute[pat]!]!.kind); if (!(mask >> kind & 1) || sp.ban?.has(c.pRoute[pat]!)) continue;
         const rule = sp.bike === 'full' ? c.pRule[pat]! : 0; if (rule === 1) continue;
@@ -145,7 +168,7 @@ export class Engine {
         const seg = (t: number, i: number) => rule === 0 || i + 1 >= m || bikeOk(rule, weekday, back ? MIRROR - A[t * m + i + 1]! : D[t * m + i]!, back ? MIRROR - D[t * m + i]! : A[t * m + i + 1]!);
         let trip = -1, bpos = -1;
         for (let i = p0; i < m; i++) {
-          const s = stops[i]!, banned = sp.bike === 'full' && c.noBike[s];
+          const s = stops[i]!, banned = this.closed[s] || sp.bike === 'full' && c.noBike[s];
           if (trip >= 0 && !(fl[i]! & 2) && !banned) {
             const t = A[trip * m + i]! + post;
             if (t < best[s]! && t < goal) { if (o.t[s] === INF) o.hit.push(s); best[s] = o.t[s] = t; o.line[s] = l; o.trip[s] = trip; o.board[s] = bpos; o.pos[s] = i; }

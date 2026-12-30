@@ -8,12 +8,12 @@ export const LOOK: Record<'light' | 'dark', Look> = {
 const F = ['Barlow Semi Condensed'], FB = ['Barlow Semi Condensed Bold'];
 const w = (...s: number[]): any => ['interpolate', ['exponential', 1.55], ['zoom'], ...s];
 const cls = (...c: string[]): any => ['match', ['get', 'class'], c, true, false];
-export function mapStyle(k: Look, attribution: string): StyleSpecification {
+export function mapStyle(k: Look, attribution: string, city: string): StyleSpecification {
   const line = (id: string, filter: any, color: string, width: any, extra: any = {}, min = 0): any => ({ id, type: 'line', source: 'base', 'source-layer': 'transportation', filter, minzoom: min, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': width, ...extra } });
   const small = cls('minor', 'service'), mid = cls('tertiary', 'secondary'), big = cls('primary', 'trunk'), mot = cls('motorway');
   const empty = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } as any;
   return {
-    version: 8, sources: { base: { type: 'vector', tiles: ['pack://{z}/{x}/{y}'], minzoom: 9, maxzoom: 14, attribution }, lines: empty, alts: empty, trip: empty, calls: empty, cars: empty, docks: empty },
+    version: 8, sources: { base: { type: 'vector', tiles: [`pack://${city}/{z}/{x}/{y}`], minzoom: 9, maxzoom: 14, attribution }, lines: empty, alts: empty, trip: empty, calls: empty, cars: empty, docks: empty },
     layers: [
       { id: 'land', type: 'background', paint: { 'background-color': k.land } },
       { id: 'campus', type: 'fill', source: 'base', 'source-layer': 'landuse', filter: cls('university', 'college', 'hospital', 'school', 'stadium'), paint: { 'fill-color': k.campus } },

@@ -11,7 +11,7 @@ export interface Request {
   from: LL & { name: string }; to: LL & { name: string };
   date: string; secs: number; arriveBy: boolean;
   start: Start; bike: BikeKind; rider: string; stress: number; cap: number /* minutes, 0 = no limit */;
-  kinds: Kind[]; buffer: number; lock: boolean;
+  kinds: Kind[]; buffer: number; lock: boolean; epoch?: number /* Unix time of `secs`, for closures */;
 }
 export interface Step { text: string; name: string; dist: number; secs: number; at: number; turn: number; fac: number; pt: [number, number] }
 export interface StreetLeg { type: 'ride' | 'walk' | 'push'; start: number; end: number; dist: number; up: number; down: number; coords: [number, number][]; segs: { fac: number; from: number; to: number; dist: number }[]; steps: Step[]; to: string }
@@ -32,10 +32,12 @@ const ALL: Kind[] = ['bus', 'subway', 'rail', 'ferry'];
 export class Planner {
   c: City; day!: Day; docks: Dock[]; delays: Delays = new Map();
   private streets: Streets | null = null; private wKey = ''; private e!: Engine; private kept = new Map<string, Kept>(); private seq = 0;
+  closures: { stop: number; from: number; to: number }[] = [];
+  private shut(e: Engine, r: Request) { e.closed.fill(0); if (r.epoch) for (const c of this.closures) if ((!c.from || c.from <= r.epoch + 5400) && (!c.to || c.to >= r.epoch - (r.arriveBy ? 5400 : 0))) e.closed[c.stop] = 1; }
   constructor(c: City) { this.c = c; this.docks = c.docks.map(d => ({ ...d })); }
   setDay(iso: string, force = false) { if (force || !this.day || this.day.date !== iso) this.day = buildDay(this.c, iso, this.delays); return this.day; }
   setDelays(d: Delays) { this.delays = d; if (this.day) this.setDay(this.day.date, true); }
-  setDocks(live: Record<string, { bikes: number; free: number; ebikes: number }>) { for (const d of this.docks) { const x = live[d.id]; if (x) Object.assign(d, x); } }
+  setDocks(live: Record<string, { bikes: number; free: number; ebikes: number }>) { for (const d of this.docks) { const x = live[d.id]; if (x) Object.assign(d, x); } this.e?.forget(); }
   private engine(rider: string, stress: number): Engine {
     const k = rider + stress;
     if (k !== this.wKey) { const w = this.c.weights(RIDERS[rider] ?? RIDERS.steady!, stress); this.streets = new Streets(this.c, longest(w.ride, w.push, w.walk)); this.e = new Engine(this.c, w, this.streets, this.docks); this.wKey = k; }
@@ -55,10 +57,11 @@ export class Planner {
     const t = performance.now(), c = this.c; this.setDay(r.date);
     const e = this.engine(r.rider, r.stress), a = c.snap(r.from), b = c.snap(r.to);
     if (!a || !b || a.off > 600 || b.off > 600) return { journeys: [], bike: null, transit: null, ms: 0, searches: 0, exactDate: true, note: 'outside' };
+    this.shut(e, r);
     let searches = 0; const S = startSeeds(a), G = goalSeeds(b), t0 = Math.round(r.secs * DS), out: Journey[] = [];
-    const go = (sp: Spec, family: Journey['family']) => {
-      const res: Journey[] = []; const run = (back: boolean, t: number, k: number) => { searches++; return back ? e.search({ ...sp, rounds: k, direct: false }, this.day, true, G, S, MIRROR - t) : e.search({ ...sp, rounds: k, direct: false }, this.day, false, S, G, t); };
-      const first = r.arriveBy ? e.search(sp, this.day, true, G, S, MIRROR - t0) : e.search(sp, this.day, false, S, G, t0); searches++;
+    const go = (sp: Spec, family: Journey['family'], bound = INF) => {
+      const res: Journey[] = []; const run = (back: boolean, t: number, k: number) => { searches++; return back ? e.search({ ...sp, rounds: k, direct: false }, this.day, true, G, S, MIRROR - t, MIRROR - t0 + 1) : e.search({ ...sp, rounds: k, direct: false }, this.day, false, S, G, t, t0 + 1); };
+      const first = r.arriveBy ? e.search(sp, this.day, true, G, S, MIRROR - t0, bound) : e.search(sp, this.day, false, S, G, t0, bound); searches++;
       for (const f of first) {
         let best = f;
         if (f.rides > 0) {     // tighten: same arrival, latest departure (or, for arrive-by, same departure, earliest arrival)
@@ -71,27 +74,30 @@ export class Planner {
       return res;
     };
     if (this.kept.size > 400) this.kept.clear();
-    const main = this.spec(r, 'main'); const mains = go(main, 'combo');
-    // riding the whole way is always worked out too, so the combination has something honest to be compared with
-    const bike = go({ ...main, first: r.bike === 'share' ? 'shareBike' : 'ride', firstKinds: ALL, direct: true, rounds: 0, cap: INF }, 'bike').find(j => j.rides === 0) ?? null;
-    out.push(...mains.filter(j => j.rides > 0));
-    if (r.bike === 'own' && r.start === 'bike' && r.lock) out.push(...go(this.spec(r, 'lock'), 'lock'));
     // a boarding must earn its keep (2 min each), and a hop of under 4 minutes is rarely a real ride
-    const cost = (j: Journey) => (r.arriveBy ? -j.depart : j.arrive) + j.rides * 120 + j.legs.reduce((n, l) => n + (l.type === 'transit' && l.end - l.start < 240 ? 240 : 0), 0);
+    // and of two trips that arrive together, the one that lets you leave later is the better one
+    const cost = (j: Journey) => (r.arriveBy ? -j.depart : j.arrive) + (j.arrive - j.depart) * 0.25 + j.rides * 120 + j.legs.reduce((n, l) => n + (l.type === 'transit' && l.end - l.start < 240 ? 240 : 0), 0);
+    // riding the whole way and leaving the bike at home are always worked out too, so the combination has something honest to be compared with
+    const main = this.spec(r, 'main'), bike = go({ ...main, first: r.bike === 'share' ? 'shareBike' : 'ride', firstKinds: ALL, direct: true, rounds: 0, cap: INF }, 'bike').find(j => j.rides === 0) ?? null;
+    const transit = go(this.spec(r, 'transit'), 'transit').sort((x, y) => cost(x) - cost(y))[0] ?? null;
+    // nothing much slower than the better of those two would ever be shown, so do not search for it unless nothing else turns up
+    const span = Math.min(...[bike, transit].map(j => j ? Math.abs((r.arriveBy ? j.depart : j.arrive) - r.secs) : Infinity)), bound = isFinite(span) ? (r.arriveBy ? MIRROR - t0 : t0) + Math.round((span + Math.max(900, span * 0.45)) * DS) : INF;
+    let mains = go(main, 'combo', bound), lim = bound; if (!mains.length) { lim = INF; mains = go(main, 'combo'); }
+    out.push(...mains.filter(j => j.rides > 0));
+    if (r.bike === 'own' && r.start === 'bike' && r.lock) out.push(...go(this.spec(r, 'lock'), 'lock', lim));
     const lead = out.slice().sort((x, y) => cost(x) - cost(y))[0];
     if (lead) {
       const longestRide = Math.max(0, ...lead.legs.map(l => l.type === 'ride' ? l.end - l.start : 0));
-      if (longestRide > 9 * 60) out.push(...go({ ...main, direct: false, cap: Math.max(5 * 60, longestRide * 0.5) * DS }, 'combo').filter(j => j.rides > 0));
+      if (longestRide > 9 * 60) out.push(...go({ ...main, cap: Math.max(5 * 60, longestRide * 0.5) * DS }, 'combo', lim).filter(j => j.rides > 0));
       const route = lead.legs.find((l): l is TransitLeg => l.type === 'transit')!.route;
-      out.push(...go({ ...main, direct: false, ban: new Set([route]) }, 'combo').filter(j => j.rides > 0));
+      out.push(...go({ ...main, ban: new Set([route]) }, 'combo', lim).filter(j => j.rides > 0));
     }
-    const transit = go(this.spec(r, 'transit'), 'transit').sort((x, y) => cost(x) - cost(y))[0] ?? null;
     // locking up only makes sense if there was a real ride first and it beats leaving the bike at home
     for (let i = out.length - 1; i >= 0; i--) if (out[i]!.family === 'lock' && (out[i]!.bikeSecs < 240 || (transit && cost(out[i]!) > cost(transit) - 120) || (bike && cost(out[i]!) > cost(bike) - 60 && out[i]!.bikeSecs > bike.bikeSecs * 0.5))) out.splice(i, 1);
     // keep options that are different and worth a look
     const seen = new Set<string>(), pick: Journey[] = []; const sorted = out.sort((x, y) => cost(x) - cost(y)); const top = sorted[0];
     for (const j of sorted) {
-      if (seen.has(j.key) || (top && cost(j) > cost(top) + Math.max(10 * 60, (top.arrive - top.depart) * 0.45))) continue;
+      if (seen.has(j.key) || (top && cost(j) > cost(top) + 1.25 * Math.max(10 * 60, (top.arrive - top.depart) * 0.45))) continue;
       if (pick.some(p => p.arrive <= j.arrive && p.depart >= j.depart && p.rides <= j.rides && p.bikeSecs <= j.bikeSecs + 180)) continue;   // beaten on everything
       seen.add(j.key); pick.push(j);
     }
@@ -116,21 +122,21 @@ export class Planner {
    */
   analyse(id: string) {
     const k = this.kept.get(id); if (!k) return null; const c = this.c, e = this.engine(k.req.rider, k.req.stress), { sp, f } = k;
-    const legs = f.legs.filter((l): l is Extract<RawLeg, { t: 'ride' }> => l.t === 'ride'); if (!legs.length) return null;
+    this.shut(e, k.req); const legs = f.legs.filter((l): l is Extract<RawLeg, { t: 'ride' }> => l.t === 'ride'); if (!legs.length) return null;
     const A = legs[0]!, Z = legs[legs.length - 1]!, max = 100 * 60 * DS;
     const acc = e.field(sp.first, false, k.from, max, sp), eg = e.field(sp.rest, true, k.to, max, sp);
-    const info = (l: typeof A, i: number) => { const s = c.pStops[c.pOff[l.pat]! + i]!; return { s, name: c.meta.stops.name[s] as string, flag: c.pFlag[c.pOff[l.pat]! + i]!, ban: sp.bike === 'full' && !!c.noBike[s] }; };
+    const info = (l: typeof A, i: number) => { const s = c.pStops[c.pOff[l.pat]! + i]!; return { s, name: c.meta.stops.name[s] as string, flag: c.pFlag[c.pOff[l.pat]! + i]!, shut: !!e.closed[s], ban: !!e.closed[s] || sp.bike === 'full' && !!c.noBike[s] }; };
     const slack = (l: typeof A) => { const kd = kindIdx(c, l.pat), h = handling(sp.bike, kd) * DS; return { pre: (sp.buffer + (kd >= 2 ? 60 : 0)) * DS + h, post: h }; };
     const now = this.lastNow(k);
     const on = [], off = [];
     for (let i = 0; i < A.alight; i++) {
       const x = info(A, i), t = e.stopTime(acc, x.s, true), ok = t < INF && !(x.flag & 1) && !x.ban && !(sp.first === 'lock' && !c.rack[x.s]);
-      const leave = A.times[2 * i + 1]! - slack(A).pre - t; on.push({ pos: i, name: x.name, ok, get: ok ? t / DS : 0, at: A.times[2 * i + 1]! / DS, leave: ok ? leave / DS : 0, late: ok && leave < now, best: i === A.board });
+      const leave = A.times[2 * i + 1]! - slack(A).pre - t; on.push({ pos: i, name: x.name, shut: x.shut, ok, get: ok ? t / DS : 0, at: A.times[2 * i + 1]! / DS, leave: ok ? leave / DS : 0, late: ok && leave < now, best: i === A.board });
     }
     const n = Z.times.length / 2;
     for (let i = Z.board + 1; i < n; i++) {
       const x = info(Z, i), t = e.stopTime(eg, x.s, false), ok = t < INF && !(x.flag & 2) && !x.ban;
-      off.push({ pos: i, name: x.name, ok, get: ok ? t / DS : 0, at: Z.times[2 * i]! / DS, reach: ok ? (Z.times[2 * i]! + slack(Z).post + t) / DS : 0, best: i === Z.alight });
+      off.push({ pos: i, name: x.name, shut: x.shut, ok, get: ok ? t / DS : 0, at: Z.times[2 * i]! / DS, reach: ok ? (Z.times[2 * i]! + slack(Z).post + t) / DS : 0, best: i === Z.alight });
     }
     // miss the first vehicle by a minute: best way on from the kerb
     const s = c.pStops[c.pOff[A.pat]! + A.board]!, dep = A.dep; let missed: { arrive: number; name: string } | null = null;
@@ -170,9 +176,9 @@ export class Planner {
    */
   onward(r: Request, ab?: { pat: number; trip: number; shift: number; board: number; next: number }): Journey | null {
     if (!ab) { const p = this.plan(r), o = p.journeys.concat(p.bike && r.start === 'bike' ? [p.bike] : []); return o.sort((x, y) => x.arrive + x.rides * 60 - y.arrive - y.rides * 60)[0] ?? null; }
-    const c = this.c; this.setDay(r.date); const e = this.engine(r.rider, r.stress), b = c.snap(r.to), x = this.tripTimes(ab.pat, ab.trip, ab.shift); if (!b || !x) return null;
+    const c = this.c; this.setDay(r.date); const e = this.engine(r.rider, r.stress), b = c.snap(r.to), x = this.tripTimes(ab.pat, ab.trip, ab.shift); if (!b || !x) return null; this.shut(e, r);
     const sp0 = this.spec(r, 'main'), sp: Spec = { ...sp0, first: sp0.rest, firstKinds: sp0.kinds, direct: true, rounds: 2 }, o = c.pOff[ab.pat]!, n = c.pOff[ab.pat + 1]! - o, h = handling(sp.bike, kindIdx(c, ab.pat)) * DS;
-    const stops = []; for (let i = ab.next; i < n; i++) { const s = c.pStops[o + i]!; if (!(c.pFlag[o + i]! & 2) && !(sp.bike === 'full' && c.noBike[s])) stops.push({ stop: s, t: x[2 * i]! + h, i }); }
+    const stops = []; for (let i = ab.next; i < n; i++) { const s = c.pStops[o + i]!; if (!(c.pFlag[o + i]! & 2) && !e.closed[s] && !(sp.bike === 'full' && c.noBike[s])) stops.push({ stop: s, t: x[2 * i]! + h, i }); }
     const G = goalSeeds(b), got = e.search(sp, this.day, false, [], G, 0, INF, { stops }); if (!got.length) return null;
     const best = got.reduce((p, q) => q.arrive + q.rides * 1200 < p.arrive + p.rides * 1200 ? q : p), first = best.legs[0] as Extract<RawLeg, { t: 'link' }>, i = stops.find(s => s.stop === first.stop)!.i;
     const f: Found = { rides: best.rides + 1, depart: x[2 * ab.board + 1]!, arrive: best.arrive, legs: [{ t: 'ride', pat: ab.pat, trip: ab.trip, shift: ab.shift, board: ab.board, alight: i, dep: x[2 * ab.board + 1]!, arr: x[2 * i]!, times: x }, ...best.legs] };
@@ -227,7 +233,7 @@ export class Planner {
         const all = Array.from({ length: n }, (_, k) => { const s = c.pStops[o + k]!; return { name: c.meta.stops.name[s], lat: c.sLat[s]!, lon: c.sLon[s]!, arr: l.times[2 * k]! / DS, dep: l.times[2 * k + 1]! / DS, stop: s }; });
         const p0 = c.pPos[o + l.board]!, p1 = c.pPos[o + l.alight]!, A = c.along(sh, p0), B = c.along(sh, p1), co: [number, number][] = [[A.lon, A.lat]];
         for (let k = 0; k < C.length; k++) if (C[k]! > p0 + 1 && C[k]! < p1 - 1) co.push([S[2 * k + 1]!, S[2 * k]!]); co.push([B.lon, B.lat]);
-        const bike = sp.bike === 'full' ? (rt.kind === 'bus' ? 'Bike goes on the front rack' : rt.kind === 'subway' ? 'Bikes allowed at this hour' : 'Bikes allowed on this trip') : sp.bike === 'fold' ? 'Fold the bike before boarding' : '';
+        const bike = sp.bike === 'full' ? (rt.kind === 'bus' ? 'Bike goes on the front rack' : rt.kind === 'subway' ? (c.pRule[l.pat] === 0 ? 'Bikes allowed' : 'Bikes allowed at this hour') : 'Bikes allowed on this trip') : sp.bike === 'fold' ? 'Fold the bike before boarding' : '';
         legs.push({ type: 'transit', route: c.pRoute[l.pat]!, kind: rt.kind, name: rt.short || rt.long, long: rt.long, color: '#' + rt.color, text: '#' + rt.text, head: c.pHead[l.pat]!, pat: l.pat, trip: l.trip, tripId: c.tripName(l.trip), shift: l.shift, board: l.board, alight: l.alight, start: l.dep / DS, end: l.arr / DS, stops: all.slice(l.board, l.alight + 1), all, coords: co, bike });
       }
     });

@@ -81,7 +81,7 @@ def strip(tile, z):
 
 def main():
     tj = json.load(urllib.request.urlopen(urllib.request.Request(BASEMAP, headers=UA)))
-    url = tj["tiles"][0]; cache = RAW / "tiles"; cache.mkdir(exist_ok=True)
+    url = tj["tiles"][0]; cache = RAW / "tiles"; cache.mkdir(parents=True, exist_ok=True)
     jobs = []
     for z in range(9, 15):
         n = 2**z; fx = lambda lo: int((lo+180)/360*n); fy = lambda la: int((1-math.asinh(math.tan(math.radians(la)))/math.pi)/2*n)

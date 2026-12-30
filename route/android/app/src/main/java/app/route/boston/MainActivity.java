@@ -25,16 +25,22 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Set;
 import java.util.Map;
 
 /**
  * Native shell. The app, the street network, the timetable and the map are all inside the APK and served to the
- * WebView from a private https origin, so planning works with no connection. Only live MBTA and Bluebikes data
- * go over the network, straight from the phone.
+ * WebView from a private https origin, so planning works with no connection. Only live transit data goes over the
+ * network, straight from the phone. King County Metro's open files are passed through here, because a web page may
+ * not read them from another site.
  */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net"; // reserved by Google for in-app content
     private static final int LOCATION = 1;
+    private static final String KCM = "https://s3.amazonaws.com/kcm-alerts-realtime-prod/";
+    private static final Set<String> KCM_FILES = Set.of("vehiclepositions.pb", "tripupdates.pb", "alerts.pb");
     private static final Map<String, String> TYPES = Map.of("html", "text/html", "js", "text/javascript", "mjs", "text/javascript", "css", "text/css",
             "json", "application/json", "svg", "image/svg+xml", "png", "image/png", "woff2", "font/woff2", "webmanifest", "application/manifest+json");
     private static int revivals;        // browser-engine crashes survived since the app started
@@ -116,9 +122,20 @@ public class MainActivity extends Activity {
             Uri u = q.getUrl();
             if (!HOST.equals(u.getHost())) return null;                     // live feeds use the network
             String path = u.getPath() == null || u.getPath().equals("/") ? "/index.html" : u.getPath();
+            if (path.startsWith("/live/kcm/")) return live(path.substring(10));
             String type = TYPES.getOrDefault(path.substring(path.lastIndexOf('.') + 1), "application/octet-stream");
             try { return new WebResourceResponse(type, type.startsWith("text/") ? "utf-8" : null, getAssets().open("www" + path)); }
             catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", Map.of(), new ByteArrayInputStream(new byte[0])); }
+        }
+        /** Runs on a WebView background thread. Only the three published files, nothing else. */
+        private WebResourceResponse live(String name) {
+            try {
+                if (!KCM_FILES.contains(name)) throw new IOException("unknown file");
+                HttpURLConnection c = (HttpURLConnection) new URL(KCM + name).openConnection();
+                c.setConnectTimeout(8000); c.setReadTimeout(12000);
+                if (c.getResponseCode() != 200) { c.disconnect(); throw new IOException("HTTP " + c.getResponseCode()); }
+                return new WebResourceResponse("application/x-protobuf", null, 200, "OK", Map.of("Cache-Control", "no-store"), c.getInputStream());
+            } catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 502, "Live feed unavailable", Map.of(), new ByteArrayInputStream(new byte[0])); }
         }
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
             if (HOST.equals(q.getUrl().getHost())) return false;

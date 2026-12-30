@@ -3,7 +3,7 @@ dist/
 dist-text/
 pipeline/raw/
 pipeline/work/
-pipeline/__pycache__/
+__pycache__/
 android/.gradle/
 android/build/
 android/app/build/

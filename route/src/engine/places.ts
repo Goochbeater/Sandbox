@@ -8,6 +8,7 @@ const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u
 /** Abbreviations are ambiguous ("St" is street or saint), so a query word may match either spelling. */
 const hitWord = (hay: string, w: string) => { const i = hay.startsWith(w) ? 0 : hay.indexOf(' ' + w); const x = ABBR[w]; const j = x ? (hay.startsWith(x) ? 0 : hay.indexOf(' ' + x)) : -1; return i < 0 ? j : j < 0 ? i : Math.min(i, j); };
 
+const city0 = (c: City) => c.meta.id === 'boston';
 export class Places {
   c: City; name: string[]; alt: string[]; addr: string[]; key: string[]; lat: any; lon: any; cat: any; rank: any; cats: string[];
   streets: string[]; cities: string[]; sKey: string[]; aOff: Uint32Array; aNum: any; aLat: any; aLon: any;
@@ -20,7 +21,7 @@ export class Places {
     const n = p.get('aCnt'); this.aOff = new Uint32Array(n.length + 1); for (let i = 0; i < n.length; i++) this.aOff[i + 1] = this.aOff[i]! + n[i]!;
     this.aNum = p.get('aNum'); this.aLat = p.get('aLat'); this.aLon = p.get('aLon');
     const serve = new Map<string, Set<string>>();
-    for (let q = 0; q < c.nP; q++) { const r = c.routes[c.pRoute[q]!]!; if (r.kind === 'bus') continue; for (let k = c.pOff[q]!; k < c.pOff[q + 1]!; k++) { const pr = c.meta.stops.parent[c.pStops[k]!]; if (pr) { if (!serve.has(pr)) serve.set(pr, new Set()); serve.get(pr)!.add(r.kind === 'subway' ? r.long.replace(/ Line.*/, '') : r.kind === 'rail' ? 'Commuter Rail' : 'Ferry'); } } }
+    for (let q = 0; q < c.nP; q++) { const r = c.routes[c.pRoute[q]!]!; if (r.kind === 'bus') continue; for (let k = c.pOff[q]!; k < c.pOff[q + 1]!; k++) { const pr = c.meta.stops.parent[c.pStops[k]!]; if (pr) { if (!serve.has(pr)) serve.set(pr, new Set()); serve.get(pr)!.add(r.kind === 'subway' ? (/^\d Line/.test(r.short) ? r.short : r.long ? r.long.replace(/ Line.*/, '') : r.short) : r.kind === 'rail' ? (city0(c) ? 'Commuter Rail' : 'Sounder') : 'Ferry'); } } }
     this.stations = Object.entries(c.meta.stations as Record<string, any>).map(([k, s]) => ({ name: s.name, key: norm(s.name), lat: s.lat, lon: s.lon, sub: serve.has(k) ? [...serve.get(k)!].join(', ') + ' station' : 'Bus station' }));
   }
   search(q: string, near: LL, limit = 8): Hit[] {

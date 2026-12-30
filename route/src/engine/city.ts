@@ -15,7 +15,7 @@ export const INF = 0x3fffffff;
 export class City {
   meta: any; nN: number; nE: number; nS: number; nP: number; nT: number;
   lat: Float64Array; lon: Float64Array; ele: Float64Array; sig: Uint16Array;
-  eU: Int32Array; eV: Int32Array; eLen: Float64Array; eAttr: Uint16Array; eName: Uint16Array; geoOff: Uint32Array; geo: Int32Array;
+  eU: Int32Array; eV: Int32Array; eLen: Float64Array; eAttr: Uint16Array; adjHead: Int32Array; eName: Uint16Array; geoOff: Uint32Array; geo: Int32Array;
   adjOff: Uint32Array; adj: Int32Array;                         // directed edge ids leaving each node: 2e is u->v, 2e+1 is v->u
   sLat: Float64Array; sLon: Float64Array; noBike: Uint8Array; rack: Uint8Array;
   lkStop: Uint16Array; lkNode: Int32Array; lkIn: Uint16Array; lkOut: Uint16Array; xfA: Uint16Array; xfB: Uint16Array; xfT: Uint16Array;
@@ -48,6 +48,7 @@ export class City {
     for (let i = 0; i < this.nN; i++) this.adjOff[i + 1]! += this.adjOff[i]!;
     const fill = this.adjOff.slice(); this.adj = new Int32Array(this.nE * 2);
     for (let e = 0; e < this.nE; e++) { this.adj[fill[this.eU[e]!]!++] = 2 * e; this.adj[fill[this.eV[e]!]!++] = 2 * e + 1; }
+    this.adjHead = Int32Array.from(this.adj, d => this.head(d));
 
     this.sLat = f(g('sLat'), 1e5); this.sLon = f(g('sLon'), 1e5); this.nS = this.sLat.length;
     this.noBike = new Uint8Array(this.nS); for (const s of m.stops.nobike) this.noBike[s] = 1;
@@ -127,7 +128,9 @@ export class City {
       const c = !can ? p : L * (f === Fac.Path ? Math.max(T.path[b]!, rough ? T.rough[b]! : 0) : rough ? T.rough[b]! : T.ride[b]!);
       ride[d] = Math.max(1, Math.round((c + s) * DS)); push[d] = Math.max(1, Math.round((p + s) * DS)); walk[d] = Math.max(1, Math.round((w + s) * DS));
     }
-    return { ride, push, walk };
+    // the same times laid out in the order the search reads them: leaving each junction, and arriving at it
+    const lay = (x: Int32Array) => ({ out: Int32Array.from(this.adj, d => x[d]!), into: Int32Array.from(this.adj, d => x[d ^ 1]!) });
+    return { ride, push, walk, lay: { ride: lay(ride), push: lay(push), walk: lay(walk) } };
   }
   rides(d: number, maxStress: number) { return this.fac(d) < Fac.Foot && this.lts(d) <= maxStress; }
   tripName(t: number): string { const v = this.tId[t]!; return v < 0 ? this.meta.tripIds[-v - 1] : String(v); }

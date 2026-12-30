@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
-# Download every raw input. All sources are open and need no key.
-set -euo pipefail
-cd "$(dirname "$0")"; mkdir -p raw/gtfs
-get() { [ -s "$2" ] || curl -fsSL --retry 4 -o "$2" "$1"; }
-get https://download.bbbike.org/osm/bbbike/CambridgeMa/CambridgeMa.osm.pbf raw/boston.osm.pbf
-get https://cdn.mbta.com/MBTA_GTFS.zip raw/gtfs.zip
-[ -s raw/gtfs/trips.txt ] || unzip -q -o raw/gtfs.zip -d raw/gtfs
-get https://gbfs.lyft.com/gbfs/2.3/bos/en/station_information.json raw/bluebikes_info.json
-get https://gbfs.lyft.com/gbfs/2.3/bos/en/station_status.json raw/bluebikes_status.json
+# Download every raw input for one city. All sources are open and need no key.
+set -euo pipefail; cd "$(dirname "$0")"; export CITY=${1:-boston}
+python3 - <<'P'
+import subprocess, zipfile
+from config import *
+RAW.mkdir(parents=True, exist_ok=True)
+def get(url, name):
+    f = RAW / name
+    if not f.exists(): subprocess.run(["curl", "-fsSL", "--retry", "4", "-o", str(f), url], check=True)
+    return f
+get(city.OSM_URL, "osm.pbf")
+for f in city.FEEDS:
+    z = get(f["url"], f["dir"] + ".zip")
+    if not (RAW / f["dir"] / "trips.txt").exists(): zipfile.ZipFile(z).extractall(RAW / f["dir"])
+if city.GBFS:
+    get(city.GBFS + "station_information.json", "bluebikes_info.json"); get(city.GBFS + "station_status.json", "bluebikes_status.json")
+P

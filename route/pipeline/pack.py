@@ -86,22 +86,30 @@ def main():
         if t[4].isdigit() and int(t[4]) < 2**31: ids.append(int(t[4]))
         else: extra.append(t[4]); ids.append(-len(extra))
     p.add("tPat", [t[0] for t in tr], "uint16", "ds"); p.add("tStart", [t[1] for t in tr], "int32", "ds"); p.add("tProf", [renum[t[2]]-base[t[0]] for t in tr], "uint16", "s")
-    p.add("tSvc", [t[3] for t in tr], "uint8"); p.add("tId", ids, "int32", "ds")
+    p.add("tSvc", [t[3] for t in tr], "uint8" if len(T_["services"]) < 256 else "uint16"); p.add("tId", ids, "int32", "ds")
     sh = T_["shapes"]; p.add("shLen", [len(s) for s in sh], "uint16"); g = bytearray()
     for s in sh:
         la = lo = 0
         for a, b in s: g += zz([a-la, b-lo]); la, lo = a, b
     p.bytes_("shGeo", bytes(g))
     dk = T_["docks"]
-    meta = dict(city=CITY, tz=TZ, box=[S, W, N, E], feed=T_["feed"], dates=[T_["dates"][0], T_["dates"][-1]],
+    meta = dict(city=city.NAME, id=city.ID, tz=city.TZ, box=[S, W, N, E], feed=T_["feed"], dates=[T_["dates"][0], T_["dates"][-1]],
         active=["".join("1" if x else "0" for x in a) for a in T_["active"]], names=names, routes=T_["routes"],
         stops=dict(id=[s["id"] for s in st], name=[s["name"] for s in st], parent=[s["parent"] for s in st], nobike=[i for i, s in enumerate(st) if s["nobike"]], rack=[i for i, s in enumerate(st) if s["rack"]]),
         stations=T_["stations"], patterns=[[x["route"], x["dir"], x["rule"], x["shape"], x["head"]] for x in pt], tripIds=extra,
         docks=[dict(id=d[0], name=d[1], lat=round(d[2], 6), lon=round(d[3], 6), cap=d[4], bikes=d[5], free=d[6], ebikes=d[7], node=pl[("d", d[0])][0]) for d in dk if ("d", d[0]) in pl],
-        sources="Streets © OpenStreetMap contributors. Timetable: MBTA GTFS. Docks: Bluebikes GBFS. Elevation: USGS via Terrain Tiles.")
+        sources=city.SOURCES)
     OUT.mkdir(parents=True, exist_ok=True); p.write(OUT / "city.bin", meta)
     # ---- places
-    q_ = Pack(); pp = P_["places"]; q_.add("lat", [round(x[3]*1e5) for x in pp], "int32", "ds"); q_.add("lon", [round(x[4]*1e5) for x in pp], "int32", "ds")
+    # big sites are fenced: send people to the nearest named street outside, not to the middle of the plant
+    from scipy.spatial import cKDTree
+    pub = sorted({n for u, v, g, a, L in S_["edges"] if a[0] and a[1] < 6 for n in (u, v)}); tree = cKDTree([(S_["lon"][n]*KX, S_["lat"][n]*KY) for n in pub]); pp = []
+    for x in P_["places"]:
+        if x[2] == "Workplace":
+            d, i = tree.query((x[4]*KX, x[3]*KY)); n = pub[i]
+            if d < 900: x = (*x[:3], round(float(S_["lat"][n]), 5), round(float(S_["lon"][n]), 5), *x[5:])
+        pp.append(x)
+    q_ = Pack(); q_.add("lat", [round(x[3]*1e5) for x in pp], "int32", "ds"); q_.add("lon", [round(x[4]*1e5) for x in pp], "int32", "ds")
     lab = sorted({x[2] for x in pp}); q_.add("cat", [lab.index(x[2]) for x in pp], "uint8"); q_.add("rank", [x[0] for x in pp], "uint8")
     ss = P_["streets"]; q_.add("aCnt", [len(s[2]) for s in ss], "uint16"); q_.add("aNum", [a[0] for s in ss for a in s[2]], "int32", "ds")
     q_.add("aLat", [round(a[1]*1e5) for s in ss for a in s[2]], "int32", "ds"); q_.add("aLon", [round(a[2]*1e5) for s in ss for a in s[2]], "int32", "ds")

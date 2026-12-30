@@ -5,7 +5,7 @@ import { Planner, type Request, type TransitLeg } from '../src/engine/plan.ts';
 import { RIDERS, rideSpeed, SIGNAL_DELAY, tobler } from '../src/engine/physics.ts';
 import { bikeOk, RULES, serviceDate } from '../src/engine/timetable.ts';
 import { Tracker } from '../src/app/track.ts';
-import { delaysFrom } from '../src/app/live.ts';
+import { delaysFrom, fromMbta } from '../src/app/live.ts';
 import { cityNow, clock } from '../src/app/time.ts';
 
 const H = 3600, p = new Planner(city);
@@ -62,10 +62,10 @@ test('GPS tracking follows a whole trip, noise and all', () => {
   const lost = new Tracker(j); for (let i = 0; i < 8; i++) lost.locate({ lat: 42.33, lon: -71.02, brg: 0 }, j.depart + i); assert.ok(lost.lost > 5, 'notices when you are somewhere else');
 });
 test('live predictions become seconds late at the right stops', async () => {
-  const now = Date.parse('2027-01-13T12:00:00-05:00'), place = { trip: 5, stops: ['a', 'b', 'c'], at: [43200, 43500, 43800] };
+  const now = Date.parse('2027-01-13T12:00:00-05:00'), place = { trip: 5, route: 0, stops: ['a', 'b', 'c'], at: [43200, 43500, 43800] };
   const pr = (stop: string, iso: string | null, seq: number, rel: string | null = null, trip = 'T') => ({ attributes: { arrival_time: iso, departure_time: null, stop_sequence: seq, schedule_relationship: rel }, relationships: { trip: { data: { id: trip } }, stop: { data: { id: stop } } } });
-  const r = await delaysFrom([pr('c', '2027-01-13T12:13:00-05:00', 3), pr('b', '2027-01-13T12:07:00-05:00', 2), pr('a', null, 1, 'CANCELLED', 'X'), pr('b', '2027-01-13T12:07:00-05:00', 2, null, 'ADDED-1')], async ids => ids.map(i => i.startsWith('ADDED') ? null : place), now);
-  assert.deepEqual(r.delays, [['T', [{ at: 1, late: 120 }, { at: 2, late: 180 }]], ['X', [{ at: 0, late: 36000 }]]]);
+  const r = await delaysFrom(fromMbta([pr('c', '2027-01-13T12:13:00-05:00', 3), pr('b', '2027-01-13T12:07:00-05:00', 2), pr('a', null, 1, 'CANCELLED', 'X'), pr('b', '2027-01-13T12:07:00-05:00', 2, null, 'ADDED-1')]), async ids => ids.map(i => i.startsWith('ADDED') ? null : place), now);
+  assert.deepEqual(r, [['T', [{ at: 1, late: 120 }, { at: 2, late: 180 }]], ['X', [{ at: 0, late: 36000 }]]]);
 });
 test('a limit on single rides is never broken', () => {
   for (const cap of [8, 15]) for (const [a, b] of [['arlington', 'jp'], ['nubian', 'davis'], ['watertown', 'eastie']] as const) { const r = p.plan(req(a, b, 13, { cap })); for (const j of r.journeys) for (const l of j.legs) if (l.type === 'ride') assert.ok(l.end - l.start <= cap * 60 + 0.11, `${j.key} rides ${(l.end - l.start) / 60}`); }
@@ -73,6 +73,11 @@ test('a limit on single rides is never broken', () => {
 test('starting by bus or train means exactly that', () => {
   for (const [start, kinds] of [['bus', ['bus']], ['train', ['subway', 'rail']]] as const) for (const bike of ['own', 'fold', 'share'] as const) { const r = p.plan(req('davis', 'nubian', 13, { start, bike })); assert.ok(r.journeys.length, `${start} ${bike}`); for (const j of r.journeys) { assert.ok((kinds as readonly string[]).includes(transit(j)[0]!.kind)); assert.ok(!j.legs.slice(0, j.legs.findIndex(l => l.type === 'transit')).some(l => l.type === 'ride'), 'no riding first'); } }
   for (const j of p.plan(req('jp', 'eastie', 13, { bike: 'share' })).journeys) assert.ok(j.legs.slice(0, j.legs.findIndex(l => l.type === 'transit')).some(l => l.type === 'ride'), 'starting by bike rides first');
+});
+test('closed stops are never used, and only while they are closed', () => {
+  const q = new Planner(city), at = 1800000000, r = req('arlington', 'jp', 11, { epoch: at }), a = q.plan(r).journeys[0]!, used = transit(a).flatMap(l => [l.stops[0]!.stop, l.stops.at(-1)!.stop]);
+  q.closures = used.map(stop => ({ stop, from: at - 3600, to: at + 3600 })); const b = q.plan(r); assert.ok(b.journeys.length); for (const j of [...b.journeys, b.transit!]) for (const l of transit(j)) assert.ok(!used.includes(l.stops[0]!.stop) && !used.includes(l.stops.at(-1)!.stop));
+  assert.equal(q.plan({ ...r, epoch: at + 86400 }).journeys[0]!.key, a.key, 'open again the next day');
 });
 test('dates and clocks', () => {
   assert.equal(serviceDate(city, '2027-01-01').exact, true); assert.equal(serviceDate(city, '2027-09-01').exact, false); assert.deepEqual(cityNow(Date.parse('2027-01-13T17:30:00Z')).date, '2027-01-13'); assert.equal(Math.round(cityNow(Date.parse('2027-07-13T03:30:00Z')).secs), 23.5 * H); assert.equal(clock(25 * H), '1:00 am');

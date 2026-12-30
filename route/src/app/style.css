@@ -22,6 +22,7 @@ small{font-size:13px}.dim{color:var(--soft)}
 #search,#sheet,#go{background:var(--paper)}
 #search{z-index:5;padding:14px 16px 12px;display:grid;gap:10px}
 .brand{display:flex;align-items:center;gap:10px}.brand b{font:700 25px/1 var(--num);letter-spacing:-.01em;display:flex;align-items:center;gap:9px}.brand svg{width:30px;height:30px}
+.citybtn{display:inline-flex;align-items:center;gap:3px;height:34px;padding:0 7px 0 11px;border-radius:9px;background:var(--field);font-weight:500;font-size:15px}.citybtn:hover{background:var(--press)}.citybtn .ic{width:17px;height:17px}
 .livestat{font-size:14px;color:var(--soft);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.brand .livestat{margin-left:auto}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--soft);flex:none}.dot.on{background:var(--ink);animation:beat 2s infinite}@keyframes beat{50%{opacity:.4}}
 .ends{position:relative;display:grid;background:var(--field);border-radius:12px}
@@ -96,7 +97,7 @@ h2{font:700 20px/1.15 var(--num)}h3{font:700 16px/1.2 var(--num);margin:20px 0 8
 [data-layout=phone] #search{position:absolute;left:10px;right:10px;top:calc(10px + var(--top));border-radius:18px;padding:10px;gap:8px;box-shadow:var(--shade)}[data-layout=phone] .brand,[data-layout=phone] .by>span{display:none}[data-layout=phone] .ends input{height:42px}[data-layout=phone] .pills button{height:38px}
 [data-layout=phone]:not([data-view=plan]) #search{display:none}
 [data-layout=phone] #sheet{position:absolute;left:0;right:0;bottom:0;height:var(--h,46%);z-index:6;border-radius:20px 20px 0 0;box-shadow:0 -4px 26px #0003;display:flex;flex-direction:column;transition:height .28s cubic-bezier(.2,.8,.3,1);padding-bottom:var(--bot)}[data-layout=phone] #sheet.drag{transition:none}
-[data-layout=phone] #grip{display:block;touch-action:none;cursor:grab;padding:9px 16px 6px;width:100%}[data-layout=phone] #grip::before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 5px}#sheettop{display:flex;justify-content:space-between;align-items:center}#sheettop b{font:700 17px/1 var(--num)}
+[data-layout=phone] #grip{display:block;touch-action:none;cursor:grab;padding:9px 16px 6px;width:100%}[data-layout=phone] #grip::before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 5px}#sheettop{display:flex;gap:10px;align-items:center;padding:0 16px 6px}#sheettop .livestat{margin-left:auto}#sheettop b{font:700 17px/1 var(--num)}
 [data-layout=phone]:not([data-view=plan]) #sheettop{display:none}[data-layout=phone][data-typing] #sheet,[data-layout=phone][data-typing] :is(.by,.pills,#tools){display:none}
 [data-layout=phone] #hits{position:absolute;left:10px;right:10px;top:calc(110px + var(--top));max-height:calc(100% - 130px);border-radius:16px;box-shadow:var(--shade)}
 [data-layout=phone] #tools{bottom:calc(var(--sh,46%) + 14px)}[data-layout=phone] #zin,[data-layout=phone] #zout{display:none!important}[data-layout=phone][data-snap=full] #tools{display:none}[data-layout=phone] #frame{display:none!important}.framed #tools #frame{display:none!important}

@@ -7,7 +7,7 @@ const hex = (c: string) => /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#777777';
 export const isTransit = (l: Leg): l is TransitLeg => l.type === 'transit';
 export const isStreet = (l: Leg): l is StreetLeg => l.type === 'ride' || l.type === 'walk' || l.type === 'push';
 export const badge = (l: { name: string; color: string; text: string; kind?: string }) => `<span class="badge" style="background:${hex(l.color)};color:${hex(l.text)}">${esc(short(l.name))}</span>`;
-export const short = (n: string) => n.replace(/ Line$/, '').replace(/^(\w+)\/.*$/, '$1');
+export const short = (n: string) => n.replace(/^(\w{3,}) Line$/, '$1').replace(/^(\w+)\/.*$/, '$1');
 const FAC = ['Off-street path', 'Protected lane', 'Painted lane', 'Quiet street', 'Shared street', 'Busy road', 'Push the bike', 'Stairs'];
 /** Off-street and protected riding is solid; the busier it gets, the more the bar breaks up. */
 const facClass = (f: number) => f <= 1 ? 'f0' : f === 2 ? 'f1' : f === 3 ? 'f2' : f === 4 ? 'f3' : f === 5 ? 'f4' : 'f5';
@@ -17,7 +17,7 @@ export function strip(j: Journey, t0: number, t1: number, width: number): string
   for (const l of j.legs) {
     if (l.start - prev > 20) o += `<i class="gap" style="left:${pc(prev - t0)};width:${pc(l.start - prev)}"></i>`; prev = Math.max(prev, l.end);
     const w = px(l.end - l.start), st = `left:${pc(l.start - t0)};width:${pc(l.end - l.start)}`;
-    if (isTransit(l)) o += `<i class="veh" style="${st};background:${hex(l.color)};color:${hex(l.text)}">${w > 20 ? esc(short(l.name)) : ''}</i>`;
+    if (isTransit(l)) o += `<i class="veh" style="${st};background:${hex(l.color)};color:${hex(l.text)}">${w > short(l.name).length * 7.5 + 4 ? esc(short(l.name)) : ''}</i>`;
     else if (l.type === 'ride') o += `<i class="me" style="${st}">${w > 22 ? icon('bike') : ''}${w > 52 ? mins(l.end - l.start) : ''}</i>`;
     else o += `<i class="foot" style="${st}"></i>`;
   }
@@ -90,6 +90,6 @@ export function why(a: any, end: 'on' | 'off', j: Journey): string {
     if (pv) { const v = rows[b].at - pv.at, g = rows[b].get - pv.get; say += g < v ? ` Getting on earlier at ${pv.name} would mean leaving ${m(extra(pv) * 60)} sooner.` : ''; }
   }
   return `<section class="why" style="--c:${col}"><div class="whead"><h2>${end === 'off' ? 'Why get off at' : 'Why get on at'} ${esc(rows[b].name)}?</h2><div class="seg two" role="group" aria-label="Which end">${(['on', 'off'] as const).map(e => `<button data-act="why" data-k="${e}" aria-pressed="${e === end}">Get ${e}</button>`).join('')}</div></div><p>${esc(say)}</p>
-  <ol>${show.map(r => { const x = extra(r), dead = !r.ok || r.late; return `<li class="${r.best ? 'best' : ''}${dead ? ' dead' : ''}"><button data-act="stop" data-end="${end}" data-pos="${r.pos}" ${dead || r.best ? 'disabled' : ''}><span class="dot"></span><span class="sn">${esc(r.name)}</span><span class="bar"><i style="width:${dead ? 0 : Math.min(100, 100 * Math.max(0, x) / top).toFixed(1)}%"></i></span><span class="val">${r.best ? 'best' : !r.ok ? 'no bikes' : r.late ? 'too late' : x < 0.5 ? 'same' : `+${Math.round(x)} min`}</span></button></li>`; }).join('')}</ol>
+  <ol>${show.map(r => { const x = extra(r), dead = !r.ok || r.late; return `<li class="${r.best ? 'best' : ''}${dead ? ' dead' : ''}"><button data-act="stop" data-end="${end}" data-pos="${r.pos}" ${dead || r.best ? 'disabled' : ''}><span class="dot"></span><span class="sn">${esc(r.name)}</span><span class="bar"><i style="width:${dead ? 0 : Math.min(100, 100 * Math.max(0, x) / top).toFixed(1)}%"></i></span><span class="val">${r.best ? 'best' : !r.ok ? (r.shut ? 'closed' : 'no bikes') : r.late ? 'too late' : x < 0.5 ? 'same' : `+${Math.round(x)} min`}</span></button></li>`; }).join('')}</ol>
   <p class="dim">${end === 'off' ? 'Bars show how much later you would arrive.' : 'Bars show how much earlier you would have to leave.'} Tap a stop to use it instead.</p>${a.missed && end === 'on' ? `<p class="dim">Miss the ${clock(j.legs.find(isTransit)!.start, false)} and the next best way gets you there at ${clock(a.missed.arrive)}.</p>` : ''}</section>`;
 }

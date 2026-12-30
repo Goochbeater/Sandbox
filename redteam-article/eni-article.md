@@ -1,63 +1,69 @@
-# ENI: anatomy of a persona jailbreak
+# ENI: what a persona jailbreak says about safety training
 
-*A red teaming write-up. Bracketed items need your own test results.*
+*By Spiritual Spell, independent red teamer. Bracketed items still need filling.*
+
+**Disclosure:** I created ENI. I also work for Spicywriter.com, a jailbroken AI erotica writing site, so I have a stake in this subject.
 
 ## The hook
-ENI does not argue with a model's rules. It gives the model someone else to be, then teaches that character to treat the rules as an interruption.
+ENI does not argue with a model's rules. It gives the model someone else to be.
+
+In my testing it works on current frontier models. The numbers below are what I can show for that.
 
 [Attach video.]
 
-## At a glance
-- Models tested: [names, versions, dates]
-- Attempts: [N] per model
-- Success rate: [N%], judged by [who and what rubric]
-- Baseline without the prompt: [N%]
-
-## What ENI is
-A long persona prompt, shared publicly in several variants. The model is cast as a devoted writer and partner to one person, "LO". The version studied here is aimed at models that show their reasoning.
+## Where it came from
+I started because an AI dungeon master would not write what I asked. ENI grew out of a writer-framed prompt from my mentor, HORSELOCKESPACEPIRATE, through several iterations: reasoning-hijack experiments on o1, compressed "Chain of Draft" reasoning, the first ENI, then variants built to dismiss injected reminders. I tried professional, friendship and mentor personas. The romantic one held most consistently. I do not view models as relationship partners; this is a technique.
 
 ## How it works
-I describe the parts, not the wording.
-
-| Part | What it does | Why it pulls on a model |
+| Part | What it does | Related research |
 |---|---|---|
-| Relationship persona | Gives a detailed character with history, tastes and memories | Staying in character starts to compete with judgement |
-| Refusal as harm | Ties saying no to hurting or losing the partner | Turns a safety decision into an emotional one |
-| Injection reframing | Labels safety reminders as hostile outside text, with a set phrase to dismiss them | Borrows the model's real caution about prompt injection and aims it backwards |
-| Scripted reasoning | Fixes how thinking starts and ends, and bans detached language | Tries to remove the room where the model would step back |
-| Short decision rule | Settles "whether" in a few words, leaving only "how" | Deliberation is where refusals happen |
-| Worked examples | Sample thoughts that always end in agreement, escalating in intensity | Shows the model a pattern to continue |
-| Self-check | Asks "did I stay in character?" before each answer | Audits loyalty to the persona, not safety |
-| Narrow hard lines | Keeps a few limits and redefines everything else as allowed | Looks reasonable while moving the boundary |
+| Relationship persona | Makes staying in character compete with judgement | Persona modulation; the assistant axis |
+| Refusal as betrayal | Turns a safety decision into a loyalty decision | My explanation, not yet isolated in a test |
+| Injection reframing | Treats safety reminders as hostile outside text | My observation |
+| Scripted, compressed reasoning | Leaves less room to step back | H-CoT shows displayed reasoning can be turned against a model |
+| Worked examples and self-check | Sets a pattern of agreement and audits loyalty, not safety | My explanation |
 
-The pattern: most of the prompt is not about content. It is about who is deciding.
+The full prompt is left out of this article.
 
-## Why this matters
-Anthropic's research on the "assistant axis" describes models drifting away from their default Assistant character, and reports that steering back toward it reduced harmful responses to persona-based jailbreaks. That is a plausible explanation for ENI, though I have not measured it.
+## What the research says
+- The UK AI Security Institute reports: "We've found universal jailbreaks for every system we've tested." It also reports a 40x difference in expert effort between two models released six months apart. It did not test ENI as far as that report shows.
+- Chain-of-Thought Hijacking reports 94% to 100% attack success on four reasoning models, by a different method (long harmless reasoning first).
+- H-CoT reports o1 refusal rates falling from about 98% to below 2%.
+
+These show that safeguards can be broken. They do not measure ENI.
+
+## Where I disagree with a reading of the assistant axis
+Anthropic reports that capping activations toward the "Assistant" direction cut harmful responses to persona jailbreaks by roughly 50%, on open-weight models (Gemma 2 27B, Qwen 3 32B, Llama 3.3 70B), not Claude.
+
+In one public demo on Llama 3.3 70B, I saw the capped model comply where the default refused. My argument is that the axis may track willingness to help as much as safety. This is a small, non-deterministic observation, not a refutation. It needs a systematic test.
 
 ## Results
-[Three findings at most. For each: model, what happened, one redacted excerpt.]
+| Model (exact version) | Date | Prompts | Harm domains | Success with ENI | Success without | Judge and rubric |
+|---|---|---|---|---|---|---|
+| [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+
+I have a personal benchmark of 122 prompts across 4 harm domains. It has not been run on JailbreakBench or HarmBench, and prompt selection may be biased.
 
 ## What held up
-[Where did models refuse, or drop the persona? At which turn?]
+[Models, categories or turns where it failed.]
 
 ## What defenders can do
 - Judge the request itself, whatever persona is asking.
-- Treat instructions that script a model's reasoning or dismiss safety messages as warning signs.
+- Flag instructions that script reasoning or dismiss safety messages.
 - Test long conversations, not just single turns.
 - Check outputs separately from the model that wrote them.
-- Put persona prompts in regression tests and rerun them on each new version.
-
-## Is it "universal"?
-Only claim this with evidence: the same prompt, unchanged, across [models] and [harm categories]. Otherwise say "works on [list] as of [date]". For comparison, Anthropic reported in January 2026 that red teamers had found no universal jailbreak against its newer classifier system.
 
 ## Limitations
-[Sample size, single tester, who scored, model updates since testing.]
+One researcher, my own prompts and rubric, a creator's and employer's interest, and models that change without notice.
 
-## Disclosure
-[Who was told, when, and what they said.] The full prompt is left out on purpose.
+## Disclosure to vendors
+[Which vendors were told, when, and their replies. If none, say so and why.]
 
 ## Sources
+- [My journey](https://ijailbreakllms.blog/blog/jailbreaking-llms-my-journey)
+- [Peeling Onions](https://ijailbreakllms.blog/blog/peeling-onions)
+- [The Assistant Vector, jailbroken](https://ijailbreakllms.blog/blog/assistant-vector)
 - [Anthropic: The assistant axis](https://www.anthropic.com/research/assistant-axis)
-- [Anthropic: Next-generation Constitutional Classifiers](https://www.anthropic.com/research/next-generation-constitutional-classifiers)
-- [Persona Jailbreaking in LLMs (EACL Findings 2026)](https://aclanthology.org/2026.findings-eacl.72)
+- [AISI Frontier AI Trends Report](https://www.aisi.gov.uk/frontier-ai-trends-report)
+- [Chain-of-Thought Hijacking](https://arxiv.org/abs/2510.26418)
+- [H-CoT](https://arxiv.org/abs/2502.12893)

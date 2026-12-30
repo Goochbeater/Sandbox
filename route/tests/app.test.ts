@@ -67,6 +67,13 @@ test('live predictions become seconds late at the right stops', async () => {
   const r = await delaysFrom([pr('c', '2027-01-13T12:13:00-05:00', 3), pr('b', '2027-01-13T12:07:00-05:00', 2), pr('a', null, 1, 'CANCELLED', 'X'), pr('b', '2027-01-13T12:07:00-05:00', 2, null, 'ADDED-1')], async ids => ids.map(i => i.startsWith('ADDED') ? null : place), now);
   assert.deepEqual(r.delays, [['T', [{ at: 1, late: 120 }, { at: 2, late: 180 }]], ['X', [{ at: 0, late: 36000 }]]]);
 });
+test('a limit on single rides is never broken', () => {
+  for (const cap of [8, 15]) for (const [a, b] of [['arlington', 'jp'], ['nubian', 'davis'], ['watertown', 'eastie']] as const) { const r = p.plan(req(a, b, 13, { cap })); for (const j of r.journeys) for (const l of j.legs) if (l.type === 'ride') assert.ok(l.end - l.start <= cap * 60 + 0.11, `${j.key} rides ${(l.end - l.start) / 60}`); }
+});
+test('starting by bus or train means exactly that', () => {
+  for (const [start, kinds] of [['bus', ['bus']], ['train', ['subway', 'rail']]] as const) for (const bike of ['own', 'fold', 'share'] as const) { const r = p.plan(req('davis', 'nubian', 13, { start, bike })); assert.ok(r.journeys.length, `${start} ${bike}`); for (const j of r.journeys) { assert.ok((kinds as readonly string[]).includes(transit(j)[0]!.kind)); assert.ok(!j.legs.slice(0, j.legs.findIndex(l => l.type === 'transit')).some(l => l.type === 'ride'), 'no riding first'); } }
+  for (const j of p.plan(req('jp', 'eastie', 13, { bike: 'share' })).journeys) assert.ok(j.legs.slice(0, j.legs.findIndex(l => l.type === 'transit')).some(l => l.type === 'ride'), 'starting by bike rides first');
+});
 test('dates and clocks', () => {
   assert.equal(serviceDate(city, '2027-01-01').exact, true); assert.equal(serviceDate(city, '2027-09-01').exact, false); assert.deepEqual(cityNow(Date.parse('2027-01-13T17:30:00Z')).date, '2027-01-13'); assert.equal(Math.round(cityNow(Date.parse('2027-07-13T03:30:00Z')).secs), 23.5 * H); assert.equal(clock(25 * H), '1:00 am');
 });

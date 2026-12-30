@@ -1,7 +1,7 @@
 import { Map as GLMap, Marker, setWorkerUrl, LngLatBounds, AttributionControl } from 'maplibre-gl';
 import type { Journey, PlanResult, Request, TransitLeg } from '../engine/plan.ts';
 import type { Hit } from '../engine/places.ts';
-import { setupTiles } from './basemap.ts';
+import { dataFile, setupTiles } from './basemap.ts';
 import { icon, turnIcon } from './icons.ts';
 import * as live from './live.ts';
 import { LOOK, mapStyle } from './style.ts';
@@ -61,7 +61,7 @@ function draw(j: Journey | null, alts: Journey[] = []) {
 let labels: Marker[] = [];
 function tags(legs: Journey['legs']) {
   labels.forEach(m => m.remove()); labels = []; const marks = labels;
-  for (const l of legs) { if (isTransit(l)) { const a = l.stops[0]!, z = l.stops[l.stops.length - 1]!; marks.push(pin(a, `${badge(l)}<span>On ${clock(l.start, false)}</span>`, 'tag', 'bottom-left'), pin(z, `${badge(l)}<span>Off ${clock(l.end, false)}</span>`, 'tag', 'top-left')); } else if (l.type === 'dock') marks.push(pin(l, icon('dock'), 'spot')); else if (l.type === 'lock') marks.push(pin(l, icon('lock'), 'spot')); }
+  for (const l of legs) { if (isTransit(l)) { const a = l.stops[0]!, z = l.stops[l.stops.length - 1]!; marks.push(pin(a, `${badge(l)}<span>On ${clock(l.start, false)}</span>`, 'tag', 'bottom-left'), pin(z, `${badge(l)}<span>Off ${clock(l.end, false)}</span>`, 'tag', 'top-left')); } else if (l.type === 'dock') marks.push(pin(l, icon('bike'), 'spot')); else if (l.type === 'lock') marks.push(pin(l, icon('lock'), 'spot')); }
 }
 /** Vehicles glide towards their latest known position. */
 const cars = new Map<string, { lat: number; lon: number; tl: number; to: number; route: number; trip: number }>(); let routeIdx = new Map<string, number>();
@@ -110,7 +110,7 @@ function head() {
   const f = (k: 'from' | 'to') => { const e = $<HTMLInputElement>('#f-' + k); if (document.activeElement !== e) e.value = S[k]?.name ?? ''; }; f('from'); f('to');
   $('#starts').innerHTML = seg('start', prefs.start, [['bike', 'Bike', 'bike'], ['walk', 'Walk', 'walk'], ['bus', 'Bus', 'bus'], ['train', 'Train', 'subway']], 'Start by');
   $('#when').innerHTML = `${icon('clock')}<span>${S.mode === 'now' ? 'Leave now' : `${S.mode === 'at' ? '' : 'By '}${clock(S.secs)}${S.date === now().date ? '' : ', ' + (dayName(S.date, now().date) === 'Tomorrow' ? 'tomorrow' : dayName(S.date, now().date).replace(/^\w+ /, ''))}`}</span>`;
-  $('#opts').innerHTML = `${icon('sliders')}<span>${BIKE[prefs.bike]}, ${RIDER[prefs.rider]!.toLowerCase()}</span>`;
+  $('#opts').innerHTML = `${icon('sliders')}<span>${prefs.bike === 'own' ? `My bike, ${RIDER[prefs.rider]!.toLowerCase()}` : BIKE[prefs.bike]}</span>`;
 }
 function status() {
   const s = S.live === 'on' ? `<i class="dot on"></i>Live ${esc(meta?.city ?? '')} positions` : S.live === 'try' ? '<i class="dot"></i>Connecting' : '<i class="dot"></i>Timetable positions'; for (const e of document.querySelectorAll('.livestat')) e.innerHTML = s;
@@ -167,7 +167,7 @@ function showHits(field: 'from' | 'to', list: typeof hitList) {
 const closeHits = () => { hits.hidden = true; delete app.dataset.typing; S.field = ''; head(); };
 const start0 = (field: 'from' | 'to') => showHits(field, [{ kind: 'me' as const, name: 'My location', sub: 'Uses this device’s GPS' }, { kind: 'map' as const, name: 'Choose on the map', sub: 'Tap a spot' }, ...prefs.recent.map(r => ({ ...r, kind: 'place' as const, sub: 'Recent' })), ...SAMPLES.map(s => ({ ...s[field === 'from' ? 0 : 1], kind: 'place' as const, sub: 'Example' }))].slice(0, 8));
 for (const f of ['from', 'to'] as const) {
-  const e = $<HTMLInputElement>('#f-' + f); e.addEventListener('focus', () => { e.select(); start0(f); });
+  const e = $<HTMLInputElement>('#f-' + f); e.addEventListener('focus', () => { e.select(); start0(f); }); e.addEventListener('click', () => { if (S.field !== f) start0(f); });   // tapping an already focused field reopens the list
   e.addEventListener('input', async () => { const n = ++hitN; if (!e.value.trim()) return start0(f); const c = S.userPos ?? S.from ?? { lat: 42.36, lon: -71.08 }, r = await call('search', e.value, c); if (n === hitN && document.activeElement === e) showHits(f, r); });
   e.addEventListener('keydown', k => { if (k.key === 'Enter' && hitList.length) { k.preventDefault(); const i = hitList.findIndex(h => h.kind !== 'me' && h.kind !== 'map'); void pickHit(i < 0 ? 0 : i); } if (k.key === 'Escape') { e.blur(); closeHits(); } });
 }
@@ -194,10 +194,11 @@ async function startGo(preview: boolean) {
   S.view = 'go'; app.dataset.view = 'go'; goShell(); closeHits(); marks.filter(m => m.getElement().classList.contains('origin')).forEach(m => m.remove());
   puck?.remove(); puck = pin(S.from!, '<span class="cone"></span><span class="disc"></span>', 'puck'); map.setLayoutProperty('block3d', 'visibility', 'visible'); map.setLayoutProperty('building', 'visibility', 'none');
   if (!preview) { const on = (p: { lat: number; lon: number }, b = 0) => { if (go && !go.preview) go.tr.locate({ ...p, brg: b }, goNow()); }; on(first!); go.watch = navigator.geolocation.watchPosition(p => on({ lat: p.coords.latitude, lon: p.coords.longitude }, p.coords.heading ?? 0), () => {}, { enableHighAccuracy: true, maximumAge: 2000 }); try { await (navigator as any).wakeLock?.request('screen'); } catch { /* optional */ } }
+  (window as any).RouteNative?.keepAwake(true);
   requestAnimationFrame(frame);
 }
 function endGo() {
-  if (!go) return; if (go.watch) navigator.geolocation.clearWatch(go.watch); const was = go; go = null; puck?.remove(); puck = null; if (was.preview) void call('clearDelays').then(() => refreshLive(false));
+  if (!go) return; if (go.watch) navigator.geolocation.clearWatch(go.watch); const was = go; go = null; (window as any).RouteNative?.keepAwake(false); puck?.remove(); puck = null; if (was.preview) void call('clearDelays').then(() => refreshLive(false));
   map.setLayoutProperty('block3d', 'visibility', 'none'); map.setLayoutProperty('building', 'visibility', 'visible'); $('#gotop').innerHTML = ''; $('#gobot').innerHTML = ''; S.view = 'detail'; render(); draw(S.sel); fit([S.sel!]); void tickCars();
 }
 function frame(ts: number) {
@@ -252,7 +253,7 @@ function goUi(s: Status, t: number) {
   const done = s.phase === 'done', eta = done ? g.tr.legs[g.tr.legs.length - 1]!.end : s.eta, T0 = g.tr.legs[0]!.start;
   $('#gb-bar').style.width = (100 * Math.max(0, Math.min(1, (t - T0) / Math.max(1, eta - T0)))).toFixed(1) + '%';
   put('#gb-eta', `<b>${clock(eta, false)}</b><span>${done ? 'Arrived' : `${dur(eta - t)} to go`}</span>`); put('#gb-follow', g.follow ? '' : `<button class="round" data-act="follow" aria-label="Follow me again">${icon('locate')}</button>`); put('#gb-end', done ? 'Done' : 'End');
-  put('#gb-clock', g.preview ? `Preview, ${clock(t)}` : s.offRoute > 45 ? 'Off the route' : 'Following your location');
+  put('#gb-clock', g.preview ? `Preview ${clock(t, false)}` : s.offRoute > 45 ? 'Off the route' : 'Following your location');
   put('#gb-sim', !g.preview ? '<span class="livestat"></span>' : `<div class="seg" role="group" aria-label="Preview speed">${[1, 10, 30].map(v => `<button data-act="speed" data-v="${v}" aria-pressed="${g.speed === v}">${v}×</button>`).join('')}</div>${done ? '' : `<button class="second" data-act="disrupt">${icon('traffic')}${g.delayed === null ? 'Add a delay' : 'Clear delay'}</button>`}`); if (!g.preview) status();
 }
 const shown = new WeakMap<Element, string>(); function put(q: string, h: string) { const e = document.querySelector(q); if (e && shown.get(e) !== h) { shown.set(e, h); e.innerHTML = h; } }
@@ -275,11 +276,13 @@ document.addEventListener('click', async e => {
   else if (act === 'go') void startGo(false); else if (act === 'preview') void startGo(true); else if (act === 'end') endGo(); else if (act === 'speed') go!.speed = +v!; else if (act === 'disrupt') void disrupt(); else if (act === 'follow') { go!.follow = true; go!.cam = null; }
   else if (act === 'switch') { if (go?.offer) adopt(go.offer); } else if (act === 'keep') { if (go?.offer) { go.held = go.offer.key; go.offer = null; go.story = ''; } }
   else if (act === 'locate') { if (go) { go.follow = true; go.cam = null; return; } const p = await locate(); if (p) { S.from = p; map.flyTo({ center: [p.lon, p.lat], zoom: 15 }); S.res = null; void plan(); } }
-  else if (act === 'frame') { app.classList.toggle('framed'); document.documentElement.classList.toggle('stage', app.classList.contains('framed')); layout(); }
+  else if (act === 'frame') { app.classList.toggle('framed'); document.documentElement.classList.toggle('stage', app.classList.contains('framed')); layout(); const j = S.sel ?? S.res?.journeys[0] ?? S.res?.bike; if (j && !go) setTimeout(() => fit([j]), 80); }
   else if (act === 'pinfrom' || act === 'pinto') { const p = menuAt!; closeMenu(); const name = await call<string>('nameAt', p); setPlace(act === 'pinfrom' ? 'from' : 'to', { ...p, name }); }
 });
 document.addEventListener('input', e => { const t = e.target as HTMLInputElement; if (t.id === 'cap') { prefs.cap = +t.value >= 65 ? 0 : +t.value; save(); (t.nextElementSibling as HTMLElement).textContent = prefs.cap ? prefs.cap + ' min' : 'No limit'; } });
 document.addEventListener('change', e => { const t = e.target as HTMLInputElement; if (t.id === 'date' && t.value) { S.date = t.value; head(); } if (t.id === 'time' && t.value) { const [h, m] = t.value.split(':').map(Number); S.secs = h! * 3600 + m! * 60; head(); } });
+/** The phone's back button: step out of whatever is open, and say whether there was anything to step out of. */
+(window as any).routeBack = () => { if (S.field) { (document.activeElement as HTMLElement)?.blur(); closeHits(); return true; } if (!menu.hidden) { closeMenu(); return true; } if (go) { endGo(); return true; } if (S.view === 'detail') { ($('[data-act=back]')).click(); return true; } if (S.view !== 'plan') { ($('[data-act=done]')).click(); return true; } return false; };
 let menuAt: { lat: number; lon: number } | null = null; const menu = $('#menu'); const closeMenu = () => { menu.hidden = true; };
 function openMenu(x: number, y: number, p: { lat: number; lon: number }) { if (go) return; if (!inBox(p)) return toast('That’s outside the area this demo covers.'); menuAt = p; menu.hidden = false; const w = app.clientWidth; menu.style.left = Math.max(8, Math.min(w - 190, x)) + 'px'; menu.style.top = Math.max(8, y) + 'px'; }
 
@@ -297,24 +300,25 @@ async function connect() {
   if (S.live === 'on') { live.liveDocks().then(d => { setDocks(d); return call('docks', d); }).catch(() => {}); if (S.view === 'plan' && S.res) { render(); void refreshLive(true); } } else if (S.view === 'plan' && S.res) render();
 }
 function setDocks(l?: Record<string, any>) { setData('docks', prefs.bike !== 'share' ? [] : meta.docks.map((d: any) => ({ type: 'Feature', properties: { bikes: l?.[d.id]?.bikes ?? d.bikes }, geometry: { type: 'Point', coordinates: [d.lon, d.lat] } }))); }
+const CREDIT = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://openfreemap.org">OpenFreeMap</a> · <a href="https://openmaptiles.org">OpenMapTiles</a>';
 async function boot() {
   document.querySelectorAll<HTMLElement>('[data-ic]').forEach(e => { e.innerHTML = icon(e.dataset.ic!) + e.innerHTML; }); const p = new URLSearchParams(location.search); if (p.has('phone')) app.classList.add('framed'); layout(); render();
   new ResizeObserver(layout).observe(app); setWorkerUrl(new URL('vendor/maplibre-gl-worker.mjs', document.baseURI).href);
   const bar = $('#loading i'), say = (n: number) => { bar.style.width = n + '%'; }; say(8);
-  const [city, idx] = await Promise.all([fetch('data/city.bin').then(async r => { const tot = 1340000, rd = r.body!.getReader(), parts: Uint8Array[] = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; say(8 + Math.min(70, 70 * n / tot)); } const o = new Uint8Array(n); let k = 0; for (const x of parts) { o.set(x, k); k += x.length; } return o.buffer; }), fetch('data/base/index.json').then(r => r.json()), startWorker(), Promise.all(['500 13px "Barlow Semi Condensed"', '700 13px "Barlow Semi Condensed"', '500 16px Barlow', '13px "Barlow Semi Condensed Bold"'].map(f => document.fonts.load(f))).catch(() => {})]);
+  const [city, idx] = await Promise.all([dataFile('data/city.bin', x => say(8 + 70 * x), 1340000), fetch('data/base/index.json').then(r => r.json()), startWorker(), Promise.all(['500 13px "Barlow Semi Condensed"', '700 13px "Barlow Semi Condensed"', '500 16px Barlow', '13px "Barlow Semi Condensed Bold"'].map(f => document.fonts.load(f))).catch(() => {})]);
   setupTiles('data/', idx); const [m] = await Promise.all([call('init', city)]); meta = m; setTz(m.tz); routeIdx = new Map(m.routes.map((r: any, i: number) => [r.id, i])); say(92);
   const n = now(); S.date = n.date; S.secs = n.secs; if (n.secs > 0.4 * 3600 && n.secs < 5.6 * 3600) { S.mode = 'at'; S.secs = 8.5 * 3600; }   // few buses run in the small hours
   if (p.has('at')) { const [d, h] = p.get('at')!.split('T'); S.mode = 'at'; S.date = d!; const [a, b] = h!.split(':').map(Number); S.secs = a! * 3600 + b! * 60; }
-  const [s, w, no, e] = m.box; map = new GLMap({ container: 'map', style: mapStyle(LOOK[theme()], '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://openfreemap.org">OpenFreeMap</a>'), center: [-71.04, 42.372], zoom: 12.4, minZoom: 10, maxZoom: 18.5, maxBounds: [[w - 0.12, s - 0.08], [e + 0.12, no + 0.08]], attributionControl: false, fadeDuration: 150 });
-  map.addControl(new AttributionControl({ compact: true }), 'bottom-right');
-  map.on('style.load', () => { for (const k of Object.keys(store)) (map.getSource(k) as any)?.setData(store[k]); }); const restyle = () => map.setStyle(mapStyle(LOOK[theme()], '')); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', restyle); new MutationObserver(restyle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const [s, w, no, e] = m.box; map = new GLMap({ container: 'map', style: mapStyle(LOOK[theme()], CREDIT), center: [-71.04, 42.372], zoom: 12.4, minZoom: 10, maxZoom: 18.5, maxBounds: [[w - 0.12, s - 0.08], [e + 0.12, no + 0.08]], attributionControl: false, fadeDuration: 150 });
+  map.addControl(new AttributionControl({ compact: true }), 'bottom-right'); map.once('idle', () => { if (phone()) document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'); });
+  map.on('style.load', () => { for (const k of Object.keys(store)) (map.getSource(k) as any)?.setData(store[k]); }); const restyle = () => map.setStyle(mapStyle(LOOK[theme()], CREDIT)); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', restyle); new MutationObserver(restyle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   map.on('contextmenu', x => openMenu(x.point.x, x.point.y, { lat: x.lngLat.lat, lon: x.lngLat.lng })); map.on('click', async x => { closeMenu(); if (S.pickField) { const f = S.pickField, q = { lat: x.lngLat.lat, lon: x.lngLat.lng }; if (!inBox(q)) return toast('That’s outside the area this demo covers.'); S.pickField = ''; setSheet('mid'); setPlace(f, { ...q, name: await call('nameAt', q) }); } });
   let hold = 0; map.on('touchstart', x => { clearTimeout(hold); if (x.points.length === 1) hold = window.setTimeout(() => openMenu(x.point.x, x.point.y, { lat: x.lngLat.lat, lon: x.lngLat.lng }), 550); }); for (const k of ['touchmove', 'touchend', 'movestart'] as const) map.on(k as any, () => clearTimeout(hold)); map.on('dragstart', () => { if (go) go.follow = false; closeMenu(); });
   $('#zin').onclick = () => map.zoomIn(); $('#zout').onclick = () => map.zoomOut();
   await call('day', n.date); say(100); app.dataset.ready = '1'; void plan(); void connect();
-  call('lines').then((l: any[]) => setData('lines', l.map(x => { const c = []; for (let i = 0; i < x.pts.length; i += 2) c.push([x.pts[i + 1], x.pts[i]]); return { type: 'Feature', properties: { color: '#' + m.routes[x.route].color, kind: x.kind }, geometry: { type: 'LineString', coordinates: c } }; }))); fetch('data/places.bin').then(r => r.arrayBuffer()).then(x => call('places', x)); setDocks();
+  call('lines').then((l: any[]) => setData('lines', l.map(x => { const c = []; for (let i = 0; i < x.pts.length; i += 2) c.push([x.pts[i + 1], x.pts[i]]); return { type: 'Feature', properties: { color: '#' + m.routes[x.route].color, kind: x.kind }, geometry: { type: 'LineString', coordinates: c } }; }))); dataFile('data/places.bin').then(x => call('places', x)).catch(() => toast('Search didn’t load. You can still hold down on the map to pick places.')); setDocks();
   void tickCars(); setInterval(tickCars, 1000); setInterval(() => paintCars(), 200); setInterval(tickLive, 12000); setInterval(() => { if (S.view === 'plan' && S.mode === 'now' && !S.busy && !S.field && !document.hidden) void refreshLive(false).then(() => plan(true)); }, 45000); setInterval(() => { if (S.live === 'off' && !document.hidden) void connect(); }, 120000);
   (window as any).route = { S, get go() { return go; }, map, call };
 }
 boot().catch(e => { console.error(e); $('#loading').innerHTML = '<p>The city data didn’t load. Check the connection and open Route again.</p>'; });
-if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !(window as any).Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !(window as any).RouteNative) navigator.serviceWorker.register('sw.js').catch(() => {});

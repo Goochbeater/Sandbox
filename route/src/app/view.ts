@@ -18,7 +18,7 @@ export function strip(j: Journey, t0: number, t1: number, width: number): string
     if (l.start - prev > 20) o += `<i class="gap" style="left:${pc(prev - t0)};width:${pc(l.start - prev)}"></i>`; prev = Math.max(prev, l.end);
     const w = px(l.end - l.start), st = `left:${pc(l.start - t0)};width:${pc(l.end - l.start)}`;
     if (isTransit(l)) o += `<i class="veh" style="${st};background:${hex(l.color)};color:${hex(l.text)}">${w > 20 ? esc(short(l.name)) : ''}</i>`;
-    else if (l.type === 'ride') o += `<i class="me" style="${st}">${w > 17 ? icon('bike') : ''}${w > 52 ? mins(l.end - l.start) : ''}</i>`;
+    else if (l.type === 'ride') o += `<i class="me" style="${st}">${w > 22 ? icon('bike') : ''}${w > 52 ? mins(l.end - l.start) : ''}</i>`;
     else o += `<i class="foot" style="${st}"></i>`;
   }
   return `<span class="strip">${o}</span>`;
@@ -37,7 +37,7 @@ function card(j: Journey, t0: number, t1: number, width: number, quiet = false):
 export function verdict(r: PlanResult, by: boolean): { head: string; sub: string } {
   const b = r.journeys[0], bike = r.bike, tr = r.transit; if (!b) return bike ? { head: `Ride it: ${spanMin(bike.depart, bike.arrive)} min`, sub: 'No bus or train helps on this trip right now.' } : { head: 'No way through', sub: 'Try another time, or allow busier streets.' };
   const v = (x: Journey | null) => x ? by ? Math.floor(b.depart / 60) - Math.floor(x.depart / 60) : Math.round(x.arrive / 60) - Math.round(b.arrive / 60) : NaN, vb = v(bike), vt = v(tr), d = spanMin(b.depart, b.arrive), m = (n: number) => `${Math.abs(n)} min`;
-  if (vb < 0) return { head: `Riding all the way wins by ${m(vb)}`, sub: `The best combination takes ${d} min but cuts the riding from ${mins(bike!.bikeSecs)} to ${mins(b.bikeSecs)} min.` };
+  if (vb < 0) return { head: `Riding all the way wins by ${m(vb)}`, sub: b.bikeSecs < bike!.bikeSecs * 0.85 ? `The best combination takes ${d} min but cuts the riding from ${mins(bike!.bikeSecs)} to ${mins(b.bikeSecs)} min.` : 'The combinations below are worth it only if you want a rest.' };
   const parts = [isNaN(vb) || vb < 1 ? '' : `${m(vb)} sooner than riding all the way`, isNaN(vt) || vt < 1 ? '' : `${m(vt)} sooner than transit alone`].filter(Boolean);
   return { head: `${d} min with your bike and the ${b.legs.filter(isTransit).map(l => short(l.name)).filter((x, i, a) => a.indexOf(x) === i).join(' + ')}`, sub: parts.length ? `${by ? 'Lets you leave' : 'Gets you there'} ${(by ? parts.map(p => p.replace('sooner', 'later')) : parts).join(', and ')}.` : !isNaN(vt) && vt < 0 ? `Leaving the bike at home would be ${m(vt)} quicker today.` : 'About the same time as the alternatives, with less effort.' };
 }
@@ -90,6 +90,6 @@ export function why(a: any, end: 'on' | 'off', j: Journey): string {
     if (pv) { const v = rows[b].at - pv.at, g = rows[b].get - pv.get; say += g < v ? ` Getting on earlier at ${pv.name} would mean leaving ${m(extra(pv) * 60)} sooner.` : ''; }
   }
   return `<section class="why" style="--c:${col}"><div class="whead"><h2>${end === 'off' ? 'Why get off at' : 'Why get on at'} ${esc(rows[b].name)}?</h2><div class="seg two" role="group" aria-label="Which end">${(['on', 'off'] as const).map(e => `<button data-act="why" data-k="${e}" aria-pressed="${e === end}">Get ${e}</button>`).join('')}</div></div><p>${esc(say)}</p>
-  <ol>${show.map(r => { const x = extra(r), dead = !r.ok || r.late; return `<li class="${r.best ? 'best' : ''}${dead ? ' dead' : ''}"><button data-act="stop" data-end="${end}" data-pos="${r.pos}" ${dead || r.best ? 'disabled' : ''}><span class="dot"></span><span class="sn">${esc(r.name)}</span><span class="bar"><i style="width:${dead ? 0 : Math.min(100, 100 * Math.max(0, x) / top).toFixed(1)}%"></i></span><span class="val">${r.best ? 'best' : !r.ok ? 'no bikes' : r.late ? 'too far' : x < 0.5 ? 'same' : `+${Math.round(x)} min`}</span></button></li>`; }).join('')}</ol>
+  <ol>${show.map(r => { const x = extra(r), dead = !r.ok || r.late; return `<li class="${r.best ? 'best' : ''}${dead ? ' dead' : ''}"><button data-act="stop" data-end="${end}" data-pos="${r.pos}" ${dead || r.best ? 'disabled' : ''}><span class="dot"></span><span class="sn">${esc(r.name)}</span><span class="bar"><i style="width:${dead ? 0 : Math.min(100, 100 * Math.max(0, x) / top).toFixed(1)}%"></i></span><span class="val">${r.best ? 'best' : !r.ok ? 'no bikes' : r.late ? 'too late' : x < 0.5 ? 'same' : `+${Math.round(x)} min`}</span></button></li>`; }).join('')}</ol>
   <p class="dim">${end === 'off' ? 'Bars show how much later you would arrive.' : 'Bars show how much earlier you would have to leave.'} Tap a stop to use it instead.</p>${a.missed && end === 'on' ? `<p class="dim">Miss the ${clock(j.legs.find(isTransit)!.start, false)} and the next best way gets you there at ${clock(a.missed.arrive)}.</p>` : ''}</section>`;
 }

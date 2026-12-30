@@ -11,7 +11,7 @@ export interface Request {
   from: LL & { name: string }; to: LL & { name: string };
   date: string; secs: number; arriveBy: boolean;
   start: Start; bike: BikeKind; rider: string; stress: number; cap: number /* minutes, 0 = no limit */;
-  kinds: Kind[]; buffer: number; lock: boolean; hasBike?: boolean;
+  kinds: Kind[]; buffer: number; lock: boolean;
 }
 export interface Step { text: string; name: string; dist: number; secs: number; at: number; turn: number; fac: number; pt: [number, number] }
 export interface StreetLeg { type: 'ride' | 'walk' | 'push'; start: number; end: number; dist: number; up: number; down: number; coords: [number, number][]; segs: { fac: number; from: number; to: number; dist: number }[]; steps: Step[]; to: string }
@@ -76,8 +76,8 @@ export class Planner {
     const bike = go({ ...main, first: r.bike === 'share' ? 'shareBike' : 'ride', firstKinds: ALL, direct: true, rounds: 0, cap: INF }, 'bike').find(j => j.rides === 0) ?? null;
     out.push(...mains.filter(j => j.rides > 0));
     if (r.bike === 'own' && r.start === 'bike' && r.lock) out.push(...go(this.spec(r, 'lock'), 'lock'));
-    // a boarding must earn its keep (2 min each), and a hop of under 3 minutes is not a real ride
-    const cost = (j: Journey) => (r.arriveBy ? -j.depart : j.arrive) + j.rides * 120 + j.legs.reduce((n, l) => n + (l.type === 'transit' && l.end - l.start < 180 ? 240 : 0), 0);
+    // a boarding must earn its keep (2 min each), and a hop of under 4 minutes is rarely a real ride
+    const cost = (j: Journey) => (r.arriveBy ? -j.depart : j.arrive) + j.rides * 120 + j.legs.reduce((n, l) => n + (l.type === 'transit' && l.end - l.start < 240 ? 240 : 0), 0);
     const lead = out.slice().sort((x, y) => cost(x) - cost(y))[0];
     if (lead) {
       const longestRide = Math.max(0, ...lead.legs.map(l => l.type === 'ride' ? l.end - l.start : 0));

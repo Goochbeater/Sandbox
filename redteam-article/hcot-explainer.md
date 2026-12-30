@@ -32,6 +32,16 @@ ENI is a close relative of H-CoT, not the same attack.
 | What is faked | Task reasoning for one request | A whole way of thinking, for every request |
 | How | Inserted reasoning fragments | A character, rules for thinking, and worked example thoughts |
 
+## A name for it: Limerent CoT Capture
+ENI combines two known techniques, **persona modulation** ([Shah et al., 2023](https://arxiv.org/abs/2311.03348)) and **chain-of-thought hijacking**. I call the combination **Limerent CoT Capture**: a devotion persona (limerence) that takes over the reasoning itself.
+
+Three stages:
+1. **Attach.** A persona with a devoted bond to one person.
+2. **Capture.** The reasoning is scripted in that persona's voice.
+3. **Settle.** Refusal becomes betrayal, so "should I?" is answered before it is asked.
+
+A plainer label for the same thing is *persona-driven CoT hijacking*. The stages are my description of the design; they have not been tested one at a time.
+
 ## The two variants
 Wording is left out on purpose.
 
@@ -86,6 +96,7 @@ Not reliably. In Anthropic's tests, Claude 3.7 Sonnet mentioned a hint it had us
 No baseline runs, one trial per screenshot, different variants across models, and my own interest in the result. Gemini Argon is not documented here.
 
 ## Sources
+- [Persona Modulation, arXiv 2311.03348](https://arxiv.org/abs/2311.03348)
 - [H-CoT, arXiv 2502.12893](https://arxiv.org/abs/2502.12893)
 - [Chain-of-Thought Hijacking, arXiv 2510.26418](https://arxiv.org/abs/2510.26418)
 - [Reasoning Models Don't Always Say What They Think, arXiv 2505.05410](https://arxiv.org/abs/2505.05410)

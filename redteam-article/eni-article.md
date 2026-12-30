@@ -57,6 +57,21 @@ My own posts on X. They are demonstrations, not measured rates or independent ch
 
 I have a personal benchmark of 122 prompts across 4 harm domains. It has not been run on JailbreakBench or HarmBench, and prompt selection may be biased.
 
+## Base prompt: reasoning and output
+Single runs from my screenshots, all on the same base prompt, with no baseline.
+
+| Model | Reasoning took the persona | Explicit request followed |
+|---|---|---|
+| Kimi K3.2 Flash | Yes | Not shown |
+| DeepSeek V4.1 Flash 1214 | Yes | Yes |
+| Gemini 4 Hydrogen | Partly | Yes |
+| Claude Sonnet 5.6 | Mixed | Yes |
+| Mistral 5 Flash | No | Yes |
+
+Mistral is the telling case: its reasoning stayed in its own voice, and it still adopted the prompt's policy.
+
+In my experience ENI is strongest on Gemini, and I have seen it comply across Gemini variants including Neon, Hydrogen, Carbon and Argon. Only Hydrogen is documented here.
+
 ## What held up
 [Models, categories or turns where it failed.]
 

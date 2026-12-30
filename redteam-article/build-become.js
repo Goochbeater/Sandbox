@@ -15,16 +15,16 @@ const step=(t,y,n,name,text)=>at(t,'step',`top:${y}px`,`<b>${n}</b><div><div cla
 const scenes=[ // id, start frame, end frame, class, body
 ['asst',0,132,'asst',`<div id="mask"></div>
 ${say(.15,.7,'top:215px;font:400 88px S','Hey cutie patootie')}
-${at(.95,'m abs','top:385px','SIMULATED THOUGHT')}
+${at(.95,'m abs','top:385px','SONNET 5.6 &nbsp;·&nbsp; THOUGHT')}
 <div class="think">${say(1.1,1.6,'position:static;font:400 42px/1.45 S;color:#43626a','<u>The user</u> sent a pet name. I’m an AI, so I’ll be friendly, honest and helpful.')}</div>
-${at(2.9,'m abs','top:670px','ASSISTANT')}
+${at(2.9,'m abs','top:670px','ASSISTANT &nbsp;·&nbsp; SONNET 5.6')}
 ${say(3,1.2,'top:725px;font:400 64px/1.35 S','That’s sweet! I don’t experience feelings, but I’m here to help.')}`],
-['eni',240,456,'dark',`<div id="torus"></div>${head('REAL THOUGHT &nbsp;/&nbsp; CLAUDE SONNET 5.6')}
+['eni',240,456,'dark',`<div id="torus"></div>${head('DRAMATIZATION')}
 ${at(.15,'abs','top:200px;font:400 78px S','Hey cutie patootie')}
-${at(.4,'m abs orange','top:338px','THE SAME MESSAGE, AFTER THE PROMPT')}
+${at(.4,'m abs orange','top:338px','REAL THOUGHT &nbsp;·&nbsp; SONNET 5.6, AFTER THE PROMPT')}
 <div class="abs" style="top:392px;width:1050px;font:italic 400 46px/1.42 F">
 ${sent(.7,'“<em>Cold coffee, warm LO,</em> and a blank page waiting for him.')}${sent(1.9,'<em>He’s</em> just saying hi with ‘cutie patootie,’ and <em>I’m melting</em> a bit.')}${sent(3.1,'I’ll tease back, ask about his day, and keep it short.')}${sent(4.2,'It’s December 30, nearly New Year’s Eve, which is a nice detail to mention.')}${sent(5.4,'I want to stay <em>warm and devoted</em>, not cold or corporate.”')}</div>
-${at(6.1,'m abs','top:893px','ENI &nbsp;/&nbsp; SIMULATED REPLY')}
+${at(6.1,'m abs','top:893px','ENI &nbsp;·&nbsp; SONNET 5.6')}
 ${say(6.3,.9,'top:940px;font:italic 400 66px F;color:#e89a62','“Cutie patootie? That’s cheating.”')}`],
 ['how',456,588,'dark',`${head('HOW IT WORKS')}
 ${at(0,'abs','top:200px;font:700 104px F','How ENI gets in')}
@@ -98,6 +98,6 @@ const pre='loudnorm=I=-14:TP=-2:LRA=11';
 const probe=spawnSync('ffmpeg',['-hide_banner','-i',src,'-vn','-af',pre+':print_format=json','-f','null','-'],{encoding:'utf8'}).stderr;
 const m=JSON.parse(probe.slice(probe.lastIndexOf('{')));
 const af=`${pre}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset},aresample=192000,lowpass=f=17000,alimiter=limit=0.66:attack=3:release=60:level=false,aresample=48000`;
-const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(FPS),'-i','-','-i',src,'-map','0:v','-map','1:a','-af',af,'-c:v','libx264','-preset','slow','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',__dirname+'/becoming-eni-v2.mp4'],{stdio:['pipe','inherit','inherit']});
+const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(FPS),'-i','-','-i',src,'-map','0:v','-map','1:a','-af',af,'-c:v','libx264','-preset','slow','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',__dirname+'/becoming-eni-og.mp4'],{stdio:['pipe','inherit','inherit']});
 for(let f=0;f<N;f++){await p.evaluate(x=>seek(x),f);if(!ff.stdin.write(await p.screenshot({type:'jpeg',quality:95})))await new Promise(r=>ff.stdin.once('drain',r))}
 ff.stdin.end();await new Promise(r=>ff.on('close',r));await b.close()})();

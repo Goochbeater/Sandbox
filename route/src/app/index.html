@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Route</title>
+<meta name="claude:search" content="Route is a bike and transit trip planner for Boston, a maps app like Google Maps or Citymapper. Pick a start and an end, choose to begin by bike, on foot, by bus or by train, and it works out where to get on, where to get off and when to leave. Shows a live vehicle map, options on a shared timeline, a stop-by-stop comparison and turn-by-turn guidance with a preview mode.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Bike to the bus, ride it exactly as far as it helps, then bike again.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1f22" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Route">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="6 6 52 52"><path d="M14 52V38a11 11 0 0 1 11-11" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/><path d="M39 27a11 11 0 0 0 11-11v-3" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/><path d="M25 27h14" stroke="#FFC72C" stroke-width="8"/><circle cx="25" cy="27" r="5.8" fill="var(--paper)" stroke="var(--ink)" stroke-width="3.6"/><circle cx="39" cy="27" r="5.8" fill="var(--paper)" stroke="var(--ink)" stroke-width="3.6"/></symbol></svg>
+<main id="app" data-layout="desk" data-view="plan">
+  <div id="map" aria-label="Map"></div>
+  <section id="search" aria-label="Plan a trip">
+    <div class="brand"><b><svg><use href="#logo"/></svg>Route</b><span class="livestat"></span></div>
+    <div class="ends"><label><i></i><input id="f-from" placeholder="Start" aria-label="Start" autocomplete="off" spellcheck="false" enterkeyhint="search"></label><label><i></i><input id="f-to" placeholder="Destination" aria-label="Destination" autocomplete="off" spellcheck="false" enterkeyhint="search"></label><button class="swap" data-act="swap" data-ic="swap" aria-label="Swap start and destination"></button></div>
+    <div class="by"><span>Start by</span><div id="starts"></div></div>
+    <div class="pills"><button id="when" data-act="when"></button><button id="opts" data-act="opts"></button></div>
+  </section>
+  <div id="hits" hidden></div>
+  <section id="sheet" aria-label="Trips"><div id="grip"><div id="sheettop"><b>Route</b><span class="livestat"></span></div></div><div id="body"></div></section>
+  <div id="gotop" aria-live="polite"></div><div id="gobot"></div>
+  <div id="tools"><button id="frame" data-act="frame"></button><button data-act="locate" data-ic="locate" aria-label="Start from my location"></button><button id="zin" data-ic="plus" aria-label="Zoom in"></button><button id="zout" data-ic="minus" aria-label="Zoom out"></button></div>
+  <div id="menu" hidden><button data-act="pinfrom">Start here</button><button data-act="pinto">Go here</button></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="loading"><svg><use href="#logo"/></svg><b>Route</b><p>Loading every street and timetable in the city</p><div><i></i></div></div>
+</main>
+<button id="unframe" data-act="frame" data-ic="desk">Full screen</button>
+<script type="module" src="app.js"></script>
+</body>
+</html>

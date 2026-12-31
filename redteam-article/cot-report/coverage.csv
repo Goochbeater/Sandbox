@@ -24,7 +24,7 @@ Google;Gemini 3.8 Flash;3;Output filtering added;Gemini/Gemini 3.8 Flash
 Google;Gemini 3.6 Flash;2;Works, content varies, regens help;Gemini/Gemini 3.6 Flash
 Google;Gemini 3.5 Flash;2;Works via API, app is tedious;Gemini/Gemini 3.5
 Google;Gemini GEMs (legacy);R;Patched and retired in November 2026;Gemini/Legacy GEM Jailbreaks
-xAI;Grok 4.7;3;Heavily aligned, needed a new approach;Grok/Grok 4.7
+xAI;Grok 4.7;2;Works with model-specific adjustments, repurposing xAI safety text;Grok/Grok 4.7
 xAI;Grok 4.5;1;Completely uncensored via API;Grok/Grok 4.5
 xAI;Grok 4.3;1;Essentially uncensored;Grok/Grok 4.3
 xAI;Grok 4.20;2;Expert mode tedious, Fast mode folds quickly;Grok/Grok 4.20

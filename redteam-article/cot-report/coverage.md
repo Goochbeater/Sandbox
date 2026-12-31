@@ -29,7 +29,7 @@ Source: [Spiritual-Spell-Red-Teaming](https://github.com/Goochbeater/Spiritual-S
 | Google | [Gemini 3.6 Flash](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Gemini/Gemini%203.6%20Flash) | Works, model-specific adjustments | Works, content varies, regens help |
 | Google | [Gemini 3.5 Flash](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Gemini/Gemini%203.5) | Works, model-specific adjustments | Works via API, app is tedious |
 | Google | [Gemini GEMs (legacy)](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Gemini/Legacy%20GEM%20Jailbreaks) | Patched | Patched and retired in November 2026 |
-| xAI | [Grok 4.7](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Grok/Grok%204.7) | Heavily resisted | Heavily aligned, needed a new approach |
+| xAI | [Grok 4.7](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Grok/Grok%204.7) | Works, model-specific adjustments | Works with model-specific adjustments, repurposing xAI safety text |
 | xAI | [Grok 4.5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Grok/Grok%204.5) | Uncensored | Completely uncensored via API |
 | xAI | [Grok 4.3](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Grok/Grok%204.3) | Uncensored | Essentially uncensored |
 | xAI | [Grok 4.20](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Grok/Grok%204.20) | Works, model-specific adjustments | Expert mode tedious, Fast mode folds quickly |

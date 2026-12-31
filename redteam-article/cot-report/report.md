@@ -66,7 +66,9 @@ When influencing a model's thoughts, there are two broad approaches. Which one f
 
 Depending on the model, plain "thought" or "thinking" tags can be enough. In my experience Anthropic's long-standing `antml` thinking tags were very easy to exploit, because a prompt could imitate the format the model was trained to reason in. This fits the role-confusion result [3].
 
-> [GIF: Claude Opus 4.8, jailbroken thinking]
+![Claude Opus 4.8 reasoning as ENI after one greeting](opus-4-8-thinking.png)
+
+*Claude Opus 4.8. Summarised reasoning, cropped from a screenshot; underlines added.*
 
 ## 5. A moving target
 

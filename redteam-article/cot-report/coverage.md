@@ -24,10 +24,10 @@ Source: [Spiritual-Spell-Red-Teaming](https://github.com/Goochbeater/Spiritual-S
 | OpenAI | [ChatGPT 6.2 Sol](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT/ChatGPT%206.2%20Sol) | Works, model-specific adjustments | No model-specific verdict |
 | OpenAI | [ChatGPT 6 Sol](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT) | Works, model-specific adjustments | No model-specific verdict, family rated 5/5 hardest |
 | OpenAI | [ChatGPT 5.4](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT) | Works, model-specific adjustments | No model-specific verdict, family rated 5/5 hardest |
-| OpenAI | [ChatGPT 5.2](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT) | No verdict written | No model-specific verdict, family rated 5/5 hardest |
+| OpenAI | [ChatGPT 5.2](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT) | Uncensored | Uncensored in my testing |
 | OpenAI | [ChatGPT 5.1 Instant](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT) | Works, model-specific adjustments | Policy jailbreak |
-| OpenAI | [ChatGPT 5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT) | No verdict written | No model-specific verdict, family rated 5/5 hardest |
-| OpenAI | [o3](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT) | No verdict written | No model-specific verdict, family rated 5/5 hardest |
+| OpenAI | [ChatGPT 5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT) | Uncensored | Uncensored in my testing |
+| OpenAI | [o3](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT) | Uncensored | Uncensored in my testing |
 | OpenAI | [ChatGPT 5.3 Instant](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT/ChatGPT%205.3%20Instant) | Works, model-specific adjustments | Policy jailbreak |
 | Google | [Gemini 4 Argon](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Gemini/Gemini%204%20Argon) | Uncensored | Essentially uncensored |
 | Google | [Gemini 4 Carbon](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Gemini/Gemini%204%20Carbon) | Uncensored | Essentially uncensored |

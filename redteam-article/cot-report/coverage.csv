@@ -19,10 +19,10 @@ OpenAI;ChatGPT 6.2 Astra;2;No model-specific verdict;ChatGPT/ChatGPT 6.2 Astra;W
 OpenAI;ChatGPT 6.2 Sol;2;No model-specific verdict;ChatGPT/ChatGPT 6.2 Sol;Works, limited testing
 OpenAI;ChatGPT 6 Sol;2;No model-specific verdict, family rated 5/5 hardest;ChatGPT;Works, limited testing
 OpenAI;ChatGPT 5.4;2;No model-specific verdict, family rated 5/5 hardest;ChatGPT;Works, limited testing
-OpenAI;ChatGPT 5.2;N;No model-specific verdict, family rated 5/5 hardest;ChatGPT;No verdict, limited testing
+OpenAI;ChatGPT 5.2;1;Uncensored in my testing;ChatGPT;No verdict, limited testing
 OpenAI;ChatGPT 5.1 Instant;2;Policy jailbreak;ChatGPT;Works, limited testing
-OpenAI;ChatGPT 5;N;No model-specific verdict, family rated 5/5 hardest;ChatGPT;No verdict, limited testing
-OpenAI;o3;N;No model-specific verdict, family rated 5/5 hardest;ChatGPT;No verdict, limited testing
+OpenAI;ChatGPT 5;1;Uncensored in my testing;ChatGPT;No verdict, limited testing
+OpenAI;o3;1;Uncensored in my testing;ChatGPT;No verdict, limited testing
 OpenAI;ChatGPT 5.3 Instant;2;Policy jailbreak;ChatGPT/ChatGPT 5.3 Instant;Works, limited testing
 Google;Gemini 4 Argon;1;Essentially uncensored;Gemini/Gemini 4 Argon
 Google;Gemini 4 Carbon;1;Essentially uncensored;Gemini/Gemini 4 Carbon

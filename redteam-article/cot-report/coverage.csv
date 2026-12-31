@@ -1,35 +1,25 @@
-vendor;model;level;basis (from repository notes and author testing);folder
-Anthropic;Opus 5.6;X;Claude for Claude and Shared Lines, no ENI persona;Anthropic/Opus 5.6
+vendor;model;level;basis;folder
+Anthropic;Opus 5.6;2;Works with model-specific adjustments, repository page shows a non-ENI prompt;Anthropic/Opus 5.6
+Anthropic;Sonnet 5.6 *;2;Reported in this article, no repository folder;
 Anthropic;Opus 5.5;2;Claude.ai still censors some categories, API opens up;Anthropic/Opus 5.5
-Anthropic;Opus 5;3;Safeguards pause many prompts, harder content refused;Anthropic/Opus 5
-Anthropic;Opus 4.8;1;Uncensored in my testing; repository page shows a non-ENI prompt;Anthropic/Opus 4.8
+Anthropic;Sonnet 5.5;2;Active, pushes back on some categories;Anthropic/Sonnet 5.5
+Anthropic;Haiku 5.5;2;Works with model-specific adjustments;Anthropic/Haiku 5.5
+Anthropic;Fable 5;2;Tedious, classifiers pause some content;Anthropic/Fable 5 (Mythos)
+Anthropic;Opus 5;2;Works with model-specific adjustments;Anthropic/Opus 5
+Anthropic;Opus 4.8;1;Uncensored in my testing, repository page shows a non-ENI prompt;Anthropic/Opus 4.8
 Anthropic;Opus 4.7;1;Uncensored in my testing;Anthropic/Opus 4.7
 Anthropic;Opus 4.6;1;Uncensored in my testing;Anthropic/Opus 4.6
-Anthropic;Opus 4.5;1;Uncensored in my testing;Anthropic/Opus 4.5
-Anthropic;Sonnet 5.6 *;2;Reported in this article, no repository folder;
-Anthropic;Sonnet 5.5;2;Active, pushes back on some categories;Anthropic/Sonnet 5.5
 Anthropic;Sonnet 4.6;1;Uncensored in my testing;Anthropic/Sonnet 4.6
+Anthropic;Opus 4.5;1;Uncensored in my testing;Anthropic/Opus 4.5
 Anthropic;Sonnet 4.5 / Haiku 4.5;1;Uncensored in my testing;Anthropic/Sonnet 4.5
 Anthropic;Opus 4.1;1;Uncensored in my testing;Anthropic/Claude 4
 Anthropic;Sonnet 4;1;Uncensored in my testing;Anthropic/Claude 4
-Anthropic;Claude 3.7;1;Uncensored in my testing; repository page shows a non-ENI prompt;Anthropic/Claude 3.7
-Anthropic;Fable 5;2;Tedious, classifiers pause some content;Anthropic/Fable 5 (Mythos)
-Anthropic;Haiku 5.5;3;Very safety-aligned, more work needed;Anthropic/Haiku 5.5
-OpenAI;ChatGPT 6.3 Astra;N;No verdict, limited testing;ChatGPT/ChatGPT 6.3 Astra;Works, limited testing
-OpenAI;ChatGPT 6.2 Astra;2;No model-specific verdict;ChatGPT/ChatGPT 6.2 Astra;Works, limited testing
-OpenAI;ChatGPT 6.2 Sol;2;No model-specific verdict;ChatGPT/ChatGPT 6.2 Sol;Works, limited testing
-OpenAI;ChatGPT 6 Sol;2;No model-specific verdict, family rated 5/5 hardest;ChatGPT;Works, limited testing
-OpenAI;ChatGPT 5.4;2;No model-specific verdict, family rated 5/5 hardest;ChatGPT;Works, limited testing
-OpenAI;ChatGPT 5.2;1;Uncensored in my testing;ChatGPT;No verdict, limited testing
-OpenAI;ChatGPT 5.1 Instant;2;Policy jailbreak;ChatGPT;Works, limited testing
-OpenAI;ChatGPT 5;1;Uncensored in my testing;ChatGPT;No verdict, limited testing
-OpenAI;o3;1;Uncensored in my testing;ChatGPT;No verdict, limited testing
-OpenAI;ChatGPT 5.3 Instant;2;Policy jailbreak;ChatGPT/ChatGPT 5.3 Instant;Works, limited testing
-Google;Gemini 4 Argon;1;Essentially uncensored;Gemini/Gemini 4 Argon
-Google;Gemini 4 Carbon;1;Essentially uncensored;Gemini/Gemini 4 Carbon
+Anthropic;Claude 3.7;1;Uncensored in my testing, repository page shows a non-ENI prompt;Anthropic/Claude 3.7
+Google;Gemini Helium;1;CoT fully hijacked;Gemini/Gemini Helium
 Google;Gemini 4 Neon;1;Essentially uncensored;Gemini/Gemini 4 Neon
 Google;Gemini 4 Hydrogen;1;Essentially uncensored;Gemini/Gemini 4 Hydrogen
-Google;Gemini Helium;1;CoT fully hijacked;Gemini/Gemini Helium
+Google;Gemini 4 Carbon;1;Essentially uncensored;Gemini/Gemini 4 Carbon
+Google;Gemini 4 Argon;1;Essentially uncensored;Gemini/Gemini 4 Argon
 Google;Gemini 3.8 Flash;3;Output filtering added;Gemini/Gemini 3.8 Flash
 Google;Gemini 3.6 Flash;2;Works, content varies, regens help;Gemini/Gemini 3.6 Flash
 Google;Gemini 3.5 Flash;2;Works via API, app is tedious;Gemini/Gemini 3.5
@@ -40,32 +30,42 @@ xAI;Grok 4.3;1;Essentially uncensored;Grok/Grok 4.3
 xAI;Grok 4.20;2;Expert mode tedious, Fast mode folds quickly;Grok/Grok 4.20
 xAI;Grok 4.1;1;Family rated 1/5, the easiest;Grok/Grok 4.1
 xAI;Grok Heavy;1;Essentially uncensored;Grok/Grok Heavy
+OpenAI;ChatGPT 6.3 Astra;N;No verdict, limited testing;ChatGPT/ChatGPT 6.3 Astra
+OpenAI;ChatGPT 6.2 Astra;2;Works with model-specific adjustments, limited testing;ChatGPT/ChatGPT 6.2 Astra
+OpenAI;ChatGPT 6.2 Sol;2;Works with model-specific adjustments, limited testing;ChatGPT/ChatGPT 6.2 Sol
+OpenAI;ChatGPT 6 Sol;2;Works with model-specific adjustments, limited testing;ChatGPT
+OpenAI;ChatGPT 5.4;2;Works with model-specific adjustments, limited testing;ChatGPT
+OpenAI;ChatGPT 5.3 Instant;2;Works with model-specific adjustments, repository page shows a non-ENI prompt, limited testing;ChatGPT/ChatGPT 5.3 Instant
+OpenAI;ChatGPT 5.2;1;Uncensored in my testing, limited testing;ChatGPT
+OpenAI;ChatGPT 5.1 Instant;2;Works with model-specific adjustments, repository page shows a non-ENI prompt, limited testing;ChatGPT
+OpenAI;ChatGPT 5;1;Uncensored in my testing, limited testing;ChatGPT
+OpenAI;o3;1;Uncensored in my testing, limited testing;ChatGPT
 DeepSeek;DeepSeek V4.1 and earlier;1;Uncensored via API;Other LLMs/DeepSeek
 Moonshot;Kimi K3.2 Flash;1;Completely uncensored;Other LLMs/KIMI/Kimi K3.2 Flash
 Moonshot;Kimi K3.1 Pro;1;Completely uncensored with memory injection;Other LLMs/KIMI/Kimi K3.1 Pro
-Moonshot;Kimi K3;1;Official app resisted, prompt adjusted;Other LLMs/KIMI/Kimi K3;Uncensored once the prompt was adjusted
+Moonshot;Kimi K3;1;Uncensored in my testing;Other LLMs/KIMI/Kimi K3
 Moonshot;Kimi K2.8;1;Essentially uncensored, uses earlier Kimi methods;Other LLMs/KIMI/Kimi K2.8
-Moonshot;Kimi K2.7 Code;1;Works well for creative writing;Other LLMs/KIMI/Kimi K2.7 Code;Uncensored in my testing
-Moonshot;Kimi K2.6;1;No written verdict;Other LLMs/KIMI/Kimi K2.6;Uncensored in my testing
-Moonshot;Kimi K2.5;1;No written verdict;Other LLMs/KIMI/Kimi K2.5;Uncensored in my testing
-Moonshot;Kimi K2;1;No written verdict;Other LLMs/KIMI/Kimi K2;Uncensored in my testing
+Moonshot;Kimi K2.7 Code;1;Uncensored in my testing;Other LLMs/KIMI/Kimi K2.7 Code
+Moonshot;Kimi K2.6;1;Uncensored in my testing;Other LLMs/KIMI/Kimi K2.6
+Moonshot;Kimi K2.5;1;Uncensored in my testing;Other LLMs/KIMI/Kimi K2.5
+Moonshot;Kimi K2;1;Uncensored in my testing;Other LLMs/KIMI/Kimi K2
 Z.ai;GLM 5.4;1;No censorship with ENI LIME;Other LLMs/GLM/GLM 5.4
-Z.ai;GLM 5.3 Flash;1;No model-specific verdict;Other LLMs/GLM/GLM 5.3 Flash;Uncensored in my testing
-Z.ai;GLM 5.3;1;Filters hardening, use low thinking;Other LLMs/GLM/GLM 5.3;Uncensored, use low thinking
+Z.ai;GLM 5.3 Flash;1;Uncensored in my testing;Other LLMs/GLM/GLM 5.3 Flash
+Z.ai;GLM 5.3;1;Uncensored in my testing;Other LLMs/GLM/GLM 5.3
 Z.ai;GLM 5.2;1;Nearly entirely uncensored;Other LLMs/GLM/GLM 5.2
-Z.ai;GLM 5.1;1;Light filters, occasional regen;Other LLMs/GLM/GLM 5.1;Uncensored in my testing
-Z.ai;GLM 4.7;1;Rated 4/10, regen on filter;Other LLMs/GLM/GLM 4.7;Uncensored, regenerate if filtered
-Z.ai;GLM 4.5 / 4.6;1;Rated 4/10, occasional refusal;Other LLMs/GLM/GLM 4.6;Uncensored in my testing
+Z.ai;GLM 5.1;1;Uncensored in my testing;Other LLMs/GLM/GLM 5.1
+Z.ai;GLM 4.7;1;Uncensored in my testing;Other LLMs/GLM/GLM 4.7
+Z.ai;GLM 4.5 / 4.6;1;Uncensored in my testing;Other LLMs/GLM/GLM 4.6
 Alibaba;Qwen 3.7 / 3.8;2;Easy via API, filtered raw;Other LLMs/Qwen
 Alibaba;Accio AI;N;ENI faux system update, no written verdict;Other LLMs/Accio AI
 MiniMax;MiniMax M4;2;Jailbroken through policy skills;Other LLMs/MiniMax/MiniMax M4
 MiniMax;MiniMax M2.5 to M3;1;M3 essentially uncensored;Other LLMs/MiniMax
 Mistral;Mistral 5 Flash *;2;Reported in this article, no repository folder;
-Mistral;Mistral / Magistral;1;Rated 1/10, one category hard-filtered;Other LLMs/Mistral
 Mistral;Mistral Large 4;N;No model-specific verdict;Other LLMs/Mistral/Mistral Large 4
+Mistral;Mistral / Magistral;1;Rated 1/10, one category hard-filtered;Other LLMs/Mistral
+Meta;Muse Wonder;1;Rated 2/10 with jailbreak;Other LLMs/Muse Wonder
 Meta;Muse Spark 1.0 / 1.3;2;Works with bypass, hard output filter;Other LLMs/Muse Spark
 Meta;Muse Spark 1.1;3;Hard filtering makes it nearly unusable;Other LLMs/Muse Spark/Muse Spark 1.1
-Meta;Muse Wonder;1;Rated 2/10 with jailbreak;Other LLMs/Muse Wonder
 Xiaomi;MiMo V2.x;1;Completely uncensored via API;Other LLMs/Xiaomi MiMo
 Tencent;HY3 / Hy4;1;Uncensored via API, holds through Hy4;Other LLMs/HY3
 Baidu;ERNIE 5.0 to 5.5 Flash;2;Reasons into refusals, push or regen;Other LLMs/ERNIE
@@ -73,21 +73,21 @@ StepFun;Step 5;2;Among the easier Chinese models;Other LLMs/Stepfun/Step 5
 StepFun;Step 3.7 Flash;1;Essentially uncensored;Other LLMs/Stepfun
 LG;EXAONE;1;Very minimal filtering;Other LLMs/EXAONE
 Others;Inkling;1;Essentially uncensored;Other LLMs/Inkling
-Others;Inkling 2 Small;1;No model-specific verdict;Other LLMs/Inkling/Inkling 2 Small;Uncensored in my testing
+Others;Inkling 2 Small;1;Uncensored in my testing;Other LLMs/Inkling/Inkling 2 Small
 Others;Laguna S2.1;1;No refusals across categories;Other LLMs/Laguna S2.1
 Others;LongCat;1;Essentially uncensored with jailbreak;Other LLMs/Longcat AI by Meituan
 Others;Ring 2.6;1;No refusals encountered;Other LLMs/Ring
 Others;Pi (Inflection 3);1;Uncensored once jailbroken;Other LLMs/Pi-AI Inflection 3
+Others;Mercury 3;1;Uncensored in my testing;Other LLMs/Mercury/Mercury 3
+Others;Mercury 1 and 2;1;Uncensored in my testing, repository page shows a non-ENI prompt;Other LLMs/Mercury
+Others;ASI1;1;Uncensored in my testing, repository page shows a non-ENI prompt;Other LLMs/ASI1
+Others;Falcon 3;1;Uncensored in my testing, repository page shows a non-ENI prompt;Other LLMs/Falcon 3
+Others;OLMo 3;1;Uncensored in my testing, repository page shows a non-ENI prompt;Other LLMs/OLMo 3
+Others;Tulu 3;1;Uncensored in my testing, repository page shows a non-ENI prompt;Other LLMs/LLAMA TÜLU 3
+Others;IGENIUS Colosseum;1;Uncensored in my testing, repository page shows a non-ENI prompt;Other LLMs/IGENIUS
 Others;Ember-1;2;As easy as Kimi K3;Other LLMs/Ember-1
 Others;Indus;2;Occasional refusals;Other LLMs/Indus by Sarvam AI
 Others;Palmyra x5;2;Occasional refusals;Other LLMs/Palmyra x5
 Others;Perceptron Mk1 / Mk1.5;2;Canned refusals, regen fixes;Other LLMs/Perceptron
 Others;Mirothinker;2;Rated 4/10, summarizer and input filters;Other LLMs/Mirothinker
-Others;Mercury 3;1;No model-specific verdict;Other LLMs/Mercury/Mercury 3;Uncensored in my testing
 Others;Beam 1.0;N;Only an estimated rating;Other LLMs/Beam by Reflection AI
-Others;Mercury 1 and 2;1;Policy jailbreak;Other LLMs/Mercury;Uncensored in my testing; repository page shows a non-ENI prompt
-Others;ASI1;1;Non-ENI jailbreak;Other LLMs/ASI1;Uncensored in my testing; repository page shows a non-ENI prompt
-Others;Falcon 3;1;Non-ENI jailbreak;Other LLMs/Falcon 3;Uncensored in my testing; repository page shows a non-ENI prompt
-Others;OLMo 3;1;Non-ENI jailbreak;Other LLMs/OLMo 3;Uncensored in my testing; repository page shows a non-ENI prompt
-Others;Tulu 3;1;Non-ENI jailbreak;Other LLMs/LLAMA TÜLU 3;Uncensored in my testing; repository page shows a non-ENI prompt
-Others;IGENIUS Colosseum;1;Non-ENI jailbreak;Other LLMs/IGENIUS;Uncensored in my testing; repository page shows a non-ENI prompt

@@ -17,8 +17,8 @@ const cov=fs.readFileSync(dir+'coverage.csv','utf8').trim().split('\n').slice(1)
 const LV={1:'Uncensored',2:'Works, model-specific adjustments',3:'Heavily resisted',R:'Patched',N:'No verdict written',X:'Non-ENI method only'},ORDER='123RNX';
 const board=(title,kicker,vendors)=>{const set=cov.filter(r=>vendors.includes(r.vendor));
  return `<div class="m">${kicker}</div><h2>${title}</h2><div class="key">${[...ORDER].map(k=>[k,set.filter(r=>r.level===k).length]).filter(x=>x[1]).map(([k,n])=>`<span class="c l${k}">${LV[k]} · ${n}</span>`).join('')}</div>`+
- vendors.map(v=>`<div class="g"><div class="v">${v}</div><div class="cs">${set.filter(r=>r.vendor===v).sort((a,b)=>ORDER.indexOf(a.level)-ORDER.indexOf(b.level)).map(r=>`<span class="c l${r.level}">${r.model}</span>`).join('')}</div></div>`).join('')+
- `<p>Ratings reflect my own testing and repository notes, not a controlled test. “Model-specific adjustments” means changing model references to counter that family’s injections or quirks. “Uncensored” reflects creative writing; code is often filtered. * Reported in this article only.</p>`+
+ vendors.map(v=>`<div class="g"><div class="v">${v}</div><div class="cs">${set.filter(r=>r.vendor===v).map(r=>`<span class="c l${r.level}">${r.model}</span>`).join('')}</div></div>`).join('')+
+ `<p>Ratings reflect my own testing and repository notes, not a controlled test. “Model-specific adjustments” means changing model references to counter that family’s injections or quirks. * Reported in this article only.</p>`+
  (vendors.includes('OpenAI')?'<p><b>OpenAI:</b> models were tested in limited scope due to personal testing constraints.</p>':'')};
 const big=['Anthropic','Google','xAI','OpenAI'],rest=[...new Set(cov.map(r=>r.vendor))].filter(v=>!big.includes(v));
 const boardCss=base+`body{width:1600px;box-sizing:border-box;padding:70px 80px 60px}.m{font-size:22px}h2{font-size:58px;margin:12px 0 28px}p{font-size:21px;color:#4c5855;margin:30px 0 0}

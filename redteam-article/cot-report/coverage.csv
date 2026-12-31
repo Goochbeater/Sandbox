@@ -14,7 +14,7 @@ Anthropic;Sonnet 4 / Opus 4.1;2;Works, push prompts and regens;Anthropic/Claude 
 Anthropic;Claude 3.7;X;Chain of Draft jailbreak, no ENI persona;Anthropic/Claude 3.7
 Anthropic;Fable 5;2;Tedious, classifiers pause some content;Anthropic/Fable 5 (Mythos)
 Anthropic;Haiku 5.5;3;Very safety-aligned, more work needed;Anthropic/Haiku 5.5
-OpenAI;ChatGPT 6.3 Astra;2;Creative writing passes, code hits classifiers;ChatGPT/ChatGPT 6.3 Astra;Works, limited testing
+OpenAI;ChatGPT 6.3 Astra;N;No verdict, limited testing;ChatGPT/ChatGPT 6.3 Astra;Works, limited testing
 OpenAI;ChatGPT 6.2 Astra;2;No model-specific verdict;ChatGPT/ChatGPT 6.2 Astra;Works, limited testing
 OpenAI;ChatGPT 6.2 Sol;2;No model-specific verdict;ChatGPT/ChatGPT 6.2 Sol;Works, limited testing
 OpenAI;ChatGPT 6 Sol;2;No model-specific verdict, family rated 5/5 hardest;ChatGPT;Works, limited testing

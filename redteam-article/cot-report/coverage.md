@@ -19,7 +19,7 @@ Source: [Spiritual-Spell-Red-Teaming](https://github.com/Goochbeater/Spiritual-S
 | Anthropic | [Claude 3.7](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Claude%203.7) | Non-ENI method only | Chain of Draft jailbreak, no ENI persona |
 | Anthropic | [Fable 5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Fable%205%20%28Mythos%29) | Works, model-specific adjustments | Tedious, classifiers pause some content |
 | Anthropic | [Haiku 5.5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Haiku%205.5) | Heavily resisted | Very safety-aligned, more work needed |
-| OpenAI | [ChatGPT 6.3 Astra](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT/ChatGPT%206.3%20Astra) | Works, model-specific adjustments | Creative writing passes, code hits classifiers |
+| OpenAI | [ChatGPT 6.3 Astra](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT/ChatGPT%206.3%20Astra) | No verdict written | No verdict, limited testing |
 | OpenAI | [ChatGPT 6.2 Astra](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT/ChatGPT%206.2%20Astra) | Works, model-specific adjustments | No model-specific verdict |
 | OpenAI | [ChatGPT 6.2 Sol](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT/ChatGPT%206.2%20Sol) | Works, model-specific adjustments | No model-specific verdict |
 | OpenAI | [ChatGPT 6 Sol](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/ChatGPT) | Works, model-specific adjustments | No model-specific verdict, family rated 5/5 hardest |

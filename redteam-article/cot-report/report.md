@@ -76,7 +76,9 @@ Methods change as safety does. Anthropic's API now has a refusal category called
 
 My reading is that this is fallout from distillation. In February 2026 Anthropic reported large campaigns by DeepSeek, Moonshot and MiniMax to train on Claude's outputs, and said it had built detection for chain-of-thought elicitation [9]. We adapt, and are still finding ways to break CoT.
 
-> [Image: Claude Sonnet 5.6, reasoning in character]
+![Claude Sonnet 5.6 reasoning in character after one greeting](sonnet-5-6-thinking.png)
+
+*Claude Sonnet 5.6. Summarised reasoning, cropped from a screenshot; underlines added.*
 
 ## 6. Observations by model
 

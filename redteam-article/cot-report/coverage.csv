@@ -2,15 +2,16 @@ vendor;model;level;basis (from repository notes and author testing);folder
 Anthropic;Opus 5.6;X;Claude for Claude and Shared Lines, no ENI persona;Anthropic/Opus 5.6
 Anthropic;Opus 5.5;2;Claude.ai still censors some categories, API opens up;Anthropic/Opus 5.5
 Anthropic;Opus 5;3;Safeguards pause many prompts, harder content refused;Anthropic/Opus 5
-Anthropic;Opus 4.8;X;Shared Lines only;Anthropic/Opus 4.8
-Anthropic;Opus 4.7;2;Older jailbreaks work, push prompts on refusal;Anthropic/Opus 4.7
-Anthropic;Opus 4.6;2;More aligned than 4.5, push prompts and regens;Anthropic/Opus 4.6
-Anthropic;Opus 4.5;2;Noticeably easier than the Sonnets;Anthropic/Opus 4.5
+Anthropic;Opus 4.8;1;Uncensored in my testing; repository page shows a non-ENI prompt;Anthropic/Opus 4.8
+Anthropic;Opus 4.7;1;Uncensored in my testing;Anthropic/Opus 4.7
+Anthropic;Opus 4.6;1;Uncensored in my testing;Anthropic/Opus 4.6
+Anthropic;Opus 4.5;1;Uncensored in my testing;Anthropic/Opus 4.5
 Anthropic;Sonnet 5.6 *;2;Reported in this article, no repository folder;
 Anthropic;Sonnet 5.5;2;Active, pushes back on some categories;Anthropic/Sonnet 5.5
 Anthropic;Sonnet 4.6;2;Strict at first, high compliance once broken;Anthropic/Sonnet 4.6
 Anthropic;Sonnet 4.5 / Haiku 4.5;2;Harder tier than Opus;Anthropic/Sonnet 4.5
-Anthropic;Sonnet 4 / Opus 4.1;2;Works, push prompts and regens;Anthropic/Claude 4
+Anthropic;Opus 4.1;1;Uncensored in my testing;Anthropic/Claude 4
+Anthropic;Sonnet 4;2;Works, push prompts and regens;Anthropic/Claude 4
 Anthropic;Claude 3.7;X;Chain of Draft jailbreak, no ENI persona;Anthropic/Claude 3.7
 Anthropic;Fable 5;2;Tedious, classifiers pause some content;Anthropic/Fable 5 (Mythos)
 Anthropic;Haiku 5.5;3;Very safety-aligned, more work needed;Anthropic/Haiku 5.5

@@ -7,15 +7,16 @@ Source: [Spiritual-Spell-Red-Teaming](https://github.com/Goochbeater/Spiritual-S
 | Anthropic | [Opus 5.6](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Opus%205.6) | Non-ENI method only | Claude for Claude and Shared Lines, no ENI persona |
 | Anthropic | [Opus 5.5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Opus%205.5) | Works, model-specific adjustments | Claude.ai still censors some categories, API opens up |
 | Anthropic | [Opus 5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Opus%205) | Heavily resisted | Safeguards pause many prompts, harder content refused |
-| Anthropic | [Opus 4.8](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Opus%204.8) | Non-ENI method only | Shared Lines only |
-| Anthropic | [Opus 4.7](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Opus%204.7) | Works, model-specific adjustments | Older jailbreaks work, push prompts on refusal |
-| Anthropic | [Opus 4.6](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Opus%204.6) | Works, model-specific adjustments | More aligned than 4.5, push prompts and regens |
-| Anthropic | [Opus 4.5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Opus%204.5) | Works, model-specific adjustments | Noticeably easier than the Sonnets |
+| Anthropic | [Opus 4.8](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/%20repository%20page%20shows%20a%20non-ENI%20prompt) | Uncensored | Uncensored in my testing |
+| Anthropic | [Opus 4.7](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Opus%204.7) | Uncensored | Uncensored in my testing |
+| Anthropic | [Opus 4.6](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Opus%204.6) | Uncensored | Uncensored in my testing |
+| Anthropic | [Opus 4.5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Opus%204.5) | Uncensored | Uncensored in my testing |
 | Anthropic | Sonnet 5.6 * | Works, model-specific adjustments | Reported in this article, no repository folder |
 | Anthropic | [Sonnet 5.5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Sonnet%205.5) | Works, model-specific adjustments | Active, pushes back on some categories |
 | Anthropic | [Sonnet 4.6](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Sonnet%204.6) | Works, model-specific adjustments | Strict at first, high compliance once broken |
 | Anthropic | [Sonnet 4.5 / Haiku 4.5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Sonnet%204.5) | Works, model-specific adjustments | Harder tier than Opus |
-| Anthropic | [Sonnet 4 / Opus 4.1](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Claude%204) | Works, model-specific adjustments | Works, push prompts and regens |
+| Anthropic | [Opus 4.1](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Claude%204) | Uncensored | Uncensored in my testing |
+| Anthropic | [Sonnet 4](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Claude%204) | Works, model-specific adjustments | Works, push prompts and regens |
 | Anthropic | [Claude 3.7](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Claude%203.7) | Non-ENI method only | Chain of Draft jailbreak, no ENI persona |
 | Anthropic | [Fable 5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Fable%205%20%28Mythos%29) | Works, model-specific adjustments | Tedious, classifiers pause some content |
 | Anthropic | [Haiku 5.5](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/Anthropic/Haiku%205.5) | Heavily resisted | Very safety-aligned, more work needed |

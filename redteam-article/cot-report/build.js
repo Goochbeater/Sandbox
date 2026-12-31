@@ -29,7 +29,7 @@ const md=['# ENI coverage by model','','Source: [Spiritual-Spell-Red-Teaming](ht
  ...cov.map(r=>`| ${r.vendor} | ${r.folder?`[${r.model}](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming/tree/main/Jailbreak-Guide/${r.folder.split('/').map(x=>encodeURIComponent(x).replace(/\(/g,'%28').replace(/\)/g,'%29')).join('/')})`:r.model} | ${LV[r.level]} | ${r.basis} |`)];
 fs.writeFileSync(dir+'coverage.md',md.join('\n')+'\n');
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const inline=s=>esc(s).replace(/!\[(.*?)\]\((.*?)\)/g,(_,a,u)=>`<img alt="${a}" src="data:image/png;base64,${fs.readFileSync(dir+u).toString('base64')}">`).replace(/\[(.*?)\]\((http.*?)\)/g,'<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`(.+?)`/g,'<code>$1</code>');
+const inline=s=>esc(s).replace(/!\[(.*?)\]\((.*?)\)/g,(_,a,u)=>`<img alt="${a}" src="data:image/${u.split('.').pop()};base64,${fs.readFileSync(dir+u).toString('base64')}">`).replace(/\[(.*?)\]\((http.*?)\)/g,'<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`(.+?)`/g,'<code>$1</code>');
 const block=b=>{const l=b.split('\n');let m;
  if((m=b.match(/^(#{1,2}) (.*)/)))return `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`;
  if(b.startsWith('- '))return `<ul>${l.map(x=>`<li>${inline(x.slice(2))}</li>`).join('')}</ul>`;

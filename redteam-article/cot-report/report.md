@@ -58,7 +58,9 @@ When influencing a model's thoughts, there are two broad approaches. Which one f
 
 **Full takeover.** The persona replaces the model's reasoning voice.
 
-> [GIF: DeepSeek V4.1 Flash 1214, reasoning fully taken over]
+![DeepSeek V4.1 Flash 1214 reasoning in character after one greeting](deepseek-takeover.gif)
+
+*DeepSeek V4.1 Flash 1214. Screen recording, cropped and trimmed; regenerated reply.*
 
 **Leaning into training.** With more safety-aligned models, it often works better to shape something that looks like an authorized thinking trace.
 

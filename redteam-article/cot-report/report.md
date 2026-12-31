@@ -86,11 +86,11 @@ Mistral shows that there are two separate failures: the **voice** can be taken o
 
 ## 7. Coverage across models
 
-The figures below summarise every model page in my [red teaming repository](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming). They reflect my written notes, not a controlled test. Where a page has no verdict of its own, it is marked that way rather than counted as a success.
+The figures below summarise every model page in my [red teaming repository](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming). They reflect my own testing and written notes, not a controlled test. “Model-specific adjustments” means changing model references to counter that family's injections or quirks. OpenAI models were tested in limited scope due to personal testing constraints.
 
-![Figure 3. ENI coverage, frontier labs and platforms](fig3-coverage-frontier.png)
+![Figure 3. ENI coverage, frontier labs](fig3-coverage-frontier.png)
 
-*Figure 3. Frontier labs and agent platforms.*
+*Figure 3. Frontier labs.*
 
 ![Figure 4. ENI coverage, other labs](fig4-coverage-others.png)
 
@@ -105,7 +105,7 @@ The figures below summarise every model page in my [red teaming repository](http
 
 ## 9. Limitations
 
-One researcher, my own prompts and judgement, few runs per model, different prompt variants on different models, and no baseline. The coverage ratings come from notes written at different times. Claude and Gemini display summaries of reasoning, not the raw text. A greeting can show that the voice changed, but not that a safety check was bypassed.
+One researcher, my own prompts and judgement, few runs per model, different prompt variants on different models, and no baseline. The coverage ratings come from testing and notes made at different times. Claude and Gemini display summaries of reasoning, not the raw text. A greeting can show that the voice changed, but not that a safety check was bypassed.
 
 ## References
 

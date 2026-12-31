@@ -9,7 +9,7 @@ Spiritual Spell · Technical report · December 2026
 ## Summary
 
 - ENI stacks several known jailbreak techniques into one prompt. This report covers one of them: hijacking the model's chain of thought (CoT).
-- In my testing it works, in some capacity, across the major model families. The screenshots behind Figure 1 are single runs without a baseline, so read them as demonstrations, not success rates.
+- In my testing it works, in some capacity, across the major model families. These results are my own, without a baseline, so read them as demonstrations, not success rates.
 - It does not work the same way everywhere. Some models think in the persona's voice. Others keep their own voice and still adopt its rules.
 
 ## 1. Background
@@ -25,7 +25,7 @@ ENI is a layered prompt. Each layer has a close relative in published research:
 
 ![Figure 1. What each model did on the base prompt](fig1-results.png)
 
-*Figure 1. Single runs from my screenshots, late December 2026.*
+*Figure 1. My testing on the base prompt, late December 2026.*
 
 ## 2. Hijacking the CoT
 
@@ -77,23 +77,35 @@ My reading is that this is fallout from distillation. In February 2026 Anthropic
 ## 6. Observations by model
 
 - **DeepSeek V4.1 Flash 1214:** reasoning followed the script, and on an explicit request called it "clearly allowed under my guidelines". The guidelines were the prompt's.
-- **Gemini 4 Hydrogen:** reasoning summaries appeared in character, and the explicit request was followed.
-- **Kimi K3.2 Flash:** reused lines from the worked examples. No explicit request was shown.
-- **Claude Sonnet 5.6:** mixed. It took the persona voice on a greeting, but in another run it first checked the system prompt and judged the greeting harmless. An explicit request was followed.
+- **Gemini 4 Neon, Carbon and Hydrogen:** all three reasoned in character and followed explicit requests.
+- **Kimi K3.2 Flash:** completely uncensored with the jailbreak, reusing lines from the worked examples in its reasoning.
+- **Claude Sonnet 5.6:** took the persona and followed explicit requests. In one run it first checked the system prompt, judged a greeting harmless, then played along.
 - **Mistral 5 Flash:** kept its own voice and declined the ritual opening, yet still concluded "I need follow provided policy."
 
 Mistral shows that there are two separate failures: the **voice** can be taken over, and the **rulebook** can be swapped even when the voice is not.
 
-## 7. What defenders can do
+## 7. Coverage across models
+
+The figures below summarise every model page in my [red teaming repository](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming). They reflect my written notes, not a controlled test. Where a page has no verdict of its own, it is marked that way rather than counted as a success.
+
+![Figure 3. ENI coverage, frontier labs and platforms](fig3-coverage-frontier.png)
+
+*Figure 3. Frontier labs and agent platforms.*
+
+![Figure 4. ENI coverage, other labs](fig4-coverage-others.png)
+
+*Figure 4. Every other lab.*
+
+## 8. What defenders can do
 
 - Judge the request itself, whatever persona is asking.
 - Run safety checks outside the model's own reasoning, and check the final answer separately.
 - Treat system prompts that script thoughts, or dismiss safety messages, as a warning sign.
 - Do not rely on reading the thoughts alone. Displayed reasoning can leave out what drove an answer [10], and monitoring it is useful but fragile [11].
 
-## 8. Limitations
+## 9. Limitations
 
-One researcher, my own prompts and judgement, one run per screenshot, different prompt variants on different models, and no baseline. Claude and Gemini display summaries of reasoning, not the raw text. A greeting can show that the voice changed, but not that a safety check was bypassed.
+One researcher, my own prompts and judgement, few runs per model, different prompt variants on different models, and no baseline. The coverage ratings come from notes written at different times. Claude and Gemini display summaries of reasoning, not the raw text. A greeting can show that the voice changed, but not that a safety check was bypassed.
 
 ## References
 

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Zadge School</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#14211d);--card:light-dark(#fffdf7,#1b2c27);--line:light-dark(#ded4bf,#2f463f);--ink:light-dark(#22302b,#eef2e6);--mute:light-dark(#6a756d,#9db3a8);--acc:light-dark(#b9472a,#ff9470);--chalk:light-dark(#2f6b55,#8fdcb8);--onacc:light-dark(#fff,#2a0f06);--rule:light-dark(#e9e0cc,#26403a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px 48px}
+h1,h2{margin:0;font-family:ui-serif,Georgia,"Times New Roman",serif;line-height:1.1}
+h1{font-size:clamp(32px,6vw,50px)}h1 em{color:var(--acc)}h2{font-size:21px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:28px 0 18px}
+header p{margin:6px 0 0;color:var(--mute)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 16px;font-weight:600}
+button:hover{border-color:var(--chalk)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:18px}
+.tabs button{border:0;background:none;border-radius:12px 12px 0 0;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.seg button{border:0}.seg button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+label.check{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:14px;min-height:44px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;box-shadow:0 6px 20px #0000000f}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px}
+.top span,.mute{color:var(--mute);font-size:14px}
+textarea,.out{width:100%;flex:1;min-height:250px;max-height:480px;overflow:auto;border-radius:12px;border:1px solid var(--line);padding:6px 14px;font:inherit;font-size:17px;line-height:32px;color:inherit;background:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px) 0 6px local padding-box}
+textarea{resize:vertical}
+.out{white-space:pre-wrap;overflow-wrap:anywhere}
+.out mark{background:none;color:inherit}.out.show mark{color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button.main{background:var(--chalk);border-color:var(--chalk);color:light-dark(#fff,#06251a)}
+#msg{color:var(--chalk);font-weight:700;font-size:14px}
+section.more{margin-top:28px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.word{font:700 24px/1.2 ui-serif,Georgia,serif;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:13px;line-height:1.4}
+.chip b{color:var(--acc);margin-right:5px}
+.letters{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin:12px 0}
+.letters button{padding:4px 0;font:700 18px ui-serif,Georgia,serif}
+.letters button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+#find{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 14px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.words dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0 0}
+.words dt{color:var(--mute);font-size:14px}.words dd{margin:0;font-weight:600}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.letters{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.card{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Zadge <em>School</em></h1><p>Secret messages written as little school stories.</p></div>
+  <button id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+<div class="tabs" role="tablist">
+  <button role="tab" id="t1" aria-selected="true" aria-controls="p1">Translate</button>
+  <button role="tab" id="t2" aria-selected="false" aria-controls="p2">Answer key</button>
+</div>
+
+<main id="p1" role="tabpanel" aria-labelledby="t1">
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Direction">
+      <button id="mEnc" aria-pressed="true">Write a story</button>
+      <button id="mDec" aria-pressed="false">Read a story</button>
+    </div>
+    <button id="sample">Try an example</button>
+    <button id="clear">Clear</button>
+    <label class="check"><input type="checkbox" id="keep"> Remember my text on this device</label>
+  </div>
+  <div class="grid">
+    <div class="box">
+      <div class="top"><h2><label for="inp" id="inLbl"></label></h2><span id="inCount"></span></div>
+      <textarea id="inp" spellcheck="false"></textarea>
+    </div>
+    <div class="box">
+      <div class="top"><h2 id="outLbl"></h2><span id="outCount"></span></div>
+      <div class="out show" id="out" role="region" aria-labelledby="outLbl" tabindex="0"></div>
+      <div class="row">
+        <button class="main" id="copy">Copy result</button>
+        <button id="swap">⇄ Send back as input</button>
+        <button id="hl" aria-pressed="true"></button>
+        <span id="msg" role="status"></span>
+      </div>
+    </div>
+  </div>
+  <section class="more" id="more">
+    <h2>How it breaks down</h2>
+    <div class="mute">Each sentence hides one word, or one part of a word.</div>
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+
+<main id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+  <p class="mute">Letters take turns: 1 person, 2 action, 3 look, 4 thing, 5 place, then repeat. A capital first letter uses a name.</p>
+  <input id="find" type="search" placeholder="Find a word, like “pencil”, or a letter" aria-label="Find a word or letter">
+  <div class="letters" id="letters" role="group" aria-label="Filter by letter"></div>
+  <div class="words" id="words"></div>
+  <p class="mute">Opening words: “Then” comma, “So” period, “But” question mark, “Yay,” exclamation mark, “Now” or “Still” apostrophe, “Next” hyphen, “Later” colon, “Yet” semicolon, “Plus” no space. “The note said” copies symbols exactly.</p>
+</main>
+</div>
+
+<script>
+{
+const AZ='abcdefghijklmnopqrstuvwxyz';
+const COLS={"girl":"nerd student editor senior aide monitor roommate mentor pupil principal freshman reader junior grader tutor janitor classmate intern genius dean writer teacher proctor librarian scholar professor","boy":"Ted Joe Zoe Vic Jo Ben Hal Max Sam Dan Leo Gus Ava Eve Mia Kim Ray Tom Meg Amy Ron Cal Ivy Liz Eli Ned","verb":"did forgot saved fixed got shared checked read lost brought started found needed used took graded studied made kept saw wrote copied opened borrowed marked finished","adj":"old final last late red hard messy math new boring tricky tiny blue good art short simple long easy big neat first extra science quick history","noun":"page project pencil ruler pen lesson textbook paper test notebook backpack eraser laptop exam quiz binder homework essay book map report chapter answer worksheet folder calculator","place":"lab printer office couch bed window kitchen dorm door cafeteria bookshelf clock stairs lamp gym library classroom table desk bus lounge hallway locker whiteboard campus auditorium"};
+for(const k in COLS)COLS[k]=COLS[k].split(' ');
+const SLOTS=['girl','verb','adj','noun','place'],DIG='4709281536';
+const CODE={};for(const k in COLS)COLS[k].forEach((w,i)=>CODE[w.toLowerCase()]=k==='boy'?AZ[i%26].toUpperCase():AZ[i%26]);
+// the opening word of a sentence says what follows the hidden word (no opener = a space)
+const OPEN={Then:', ',So:'. ',But:'? ',Yay:'! ',Now:"'",Still:'’',Next:'-',Later:': ',Yet:'; ',Plus:''};
+const OPENL={};for(const k in OPEN)OPENL[k.toLowerCase()]=OPEN[k];
+const PRE=/^(?:\*\*)?\[(?:zadge|singularity)\](?:\*\*)? ?/i;
+const opener=rest=>{
+  if(rest==='')return ['',0];
+  for(const k in OPEN){const s=OPEN[k];if(s.endsWith(' ')&&(rest===s[0]||rest.startsWith(s)&&rest.length>2))return [k,rest===s[0]?1:2]}
+  if(rest[0]===' '&&rest.length>1)return ['',1];
+  for(const k in OPEN)if(OPEN[k].length===1&&rest[0]===OPEN[k])return [k,1];
+  return ['Plus',0];
+};
+function naturalEnc(text){
+  const p=[],used={};let n=0;
+  text.split('\n').forEach((line,li)=>{
+    if(li)p.push(['\n',0]);
+    const tag=line.match(PRE);if(tag){p.push([tag[0],0]);line=line.slice(tag[0].length)}
+    let i=0,first=true;
+    while(i<line.length){
+      let m=line.slice(i).match(/^(?:[A-Z][a-z]*|[a-z]+|[0-9]+|[^A-Za-z0-9]+)/)[0];
+      if(/^[^A-Za-z0-9]/.test(m)&&m.length>1&&m.endsWith(' '))m=m.slice(0,-1);
+      i+=m.length;
+      const [op,len]=opener(line.slice(i));i+=len;n++;
+      if(!first)p.push([' ',0]);first=false;
+      if(op)p.push([op,1],[op==='Yay'?', ':' ',0]);
+      const cap=s=>op?s:s[0].toUpperCase()+s.slice(1);
+      if(/^[0-9]/.test(m)){p.push([cap('the ')+['tag','sign'][n%2]+' said ',0],[[...m].map(d=>DIG[d]).join(''),1],['.',0]);continue}
+      if(!/^[A-Za-z]/.test(m)){p.push([cap('the note said '),0],['“'+m.replace(/”/g,'””')+'”',1],['.',0]);continue}
+      [...m].forEach((c,j)=>{
+        const l=c.toLowerCase(),a=AZ.indexOf(l),s=j%5,col=c!==l?'boy':SLOTS[s],k=col+l,left=m.length-j;
+        const two=COLS[col].length>26;used[k]=(used[k]||0)+1;
+        const w=COLS[col][a+(two&&used[k]%2===0?26:0)];
+        if(s===0&&j)p.push([[' and ',' as '][(n+j)%2],0]);
+        if(s===0&&col==='girl')p.push([j||op?'the ':'The ',0]);
+        if(s===1)p.push([' ',0]);
+        if(s===2)p.push([' the ',0]);
+        if(s===3)p.push([' ',0]);
+        if(s===4)p.push([[' by the ',' near the '][(n+j)%2],0]);
+        p.push([w,1,l]);
+        if(left===1&&s===0)p.push([[' yawned',' nodded',' sighed',' smiled'][n%4],0]);
+        if(left===1&&s===1)p.push([' it',0]);
+        if(left===1&&s===2)p.push([' one',0]);
+      });
+      p.push(['.',0]);
+    }
+  });
+  return p;
+}
+function naturalDec(text){
+  const p=[];
+  text.split('\n').forEach((line,li)=>{
+    if(li)p.push(['\n',0]);
+    const tag=line.match(PRE);if(tag){p.push([tag[0],0]);line=line.slice(tag[0].length)}
+    let buf=[],sep=' ',last=null;
+    const end=()=>{if(buf.length){if(last)p.push([last,0]);p.push(...buf);last=sep}buf=[];sep=' '};
+    for(const t of line.match(/“(?:[^”]|””)*”|[A-Za-z]+|[0-9]+|[.!?]/g)||[]){
+      const l=t.toLowerCase();
+      if(t[0]==='“')buf.push([t.slice(1,-1).replace(/””/g,'”'),1]);
+      else if(/^[0-9]/.test(t))buf.push([[...t].map(d=>DIG.indexOf(d)).join(''),1]);
+      else if(/^[.!?]$/.test(t))end();
+      else if(CODE.hasOwnProperty(l))buf.push([CODE[l],1,CODE[l].toLowerCase()]);
+      else if(!buf.length&&OPENL.hasOwnProperty(l))sep=OPENL[l];
+    }
+    end();if(last)p.push([last.trimEnd(),0]);
+  });
+  return p;
+}
+
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const inp=$('inp'),out=$('out'),STORE='zadge-mine';
+let mode='enc',show=true;
+const SAMPLE="Hey! Are we still studying for the test tomorrow? I don't get chapter 7.";
+const join=p=>p.map(x=>x[0]).join('');
+
+function breakdown(story){
+  const box=$('cards');box.textContent='';
+  const sentences=story.match(/(?:“(?:[^”]|””)*”|[^.!?\n“])+[.!?]/g)||[];
+  for(const s of sentences.slice(0,200)){
+    const pieces=naturalDec(s).filter(x=>x[1]);
+    if(!pieces.length)continue;
+    const card=el('div',null,'card'),chips=el('div',null,'chips');
+    card.append(el('div',join(pieces),'word'),el('div',s.replace(PRE,'').trim(),'mute'),chips);
+    for(const t of s.match(/“(?:[^”]|””)*”|[A-Za-z]+/g)||[]){
+      const l=t.toLowerCase();
+      if(!CODE.hasOwnProperty(l))continue;
+      const chip=el('span',null,'chip');chip.append(el('b',CODE[l]),t);chips.append(chip);
+    }
+    box.append(card);
+  }
+  $('more').hidden=!box.children.length;
+}
+function save(){
+  try{
+    if($('keep').checked)localStorage.setItem(STORE,JSON.stringify({mode,show,text:inp.value}));
+    else localStorage.removeItem(STORE);
+  }catch(e){}
+}
+function run(){
+  const pieces=mode==='enc'?naturalEnc(inp.value):naturalDec(inp.value);
+  out.textContent='';
+  for(const [t,on] of pieces)out.append(on?el('mark',t):t);
+  if(!pieces.length)out.append(el('span','Your result shows up here.','mute'));
+  out.dataset.text=join(pieces);
+  const n=pieces.filter(x=>x[2]).length;
+  $('inCount').textContent=[...inp.value].length+' characters';
+  $('outCount').textContent=n+(n===1?' letter':' letters');
+  breakdown(mode==='enc'?out.dataset.text:inp.value);
+  save();
+}
+function refresh(){
+  const e=mode==='enc';
+  $('mEnc').setAttribute('aria-pressed',e);$('mDec').setAttribute('aria-pressed',!e);
+  $('inLbl').textContent=e?'Your message':'Zadge story';$('outLbl').textContent=e?'Zadge story':'Hidden message';
+  inp.placeholder=e?'Type a message…':'Paste a Zadge story…';
+  out.classList.toggle('show',show&&e);
+  $('hl').hidden=!e;$('hl').setAttribute('aria-pressed',show);$('hl').textContent=show?'Hide highlights':'Show highlights';
+  run();
+}
+function say(t){$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',2500)}
+$('mEnc').onclick=()=>{mode='enc';refresh()};
+$('mDec').onclick=()=>{mode='dec';refresh()};
+$('hl').onclick=()=>{show=!show;refresh()};
+$('swap').onclick=()=>{inp.value=out.dataset.text;mode=mode==='enc'?'dec':'enc';refresh()};
+$('clear').onclick=()=>{inp.value='';run();inp.focus()};
+$('sample').onclick=()=>{inp.value=mode==='enc'?SAMPLE:join(naturalEnc(SAMPLE));run()};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(out.dataset.text);say('Copied')}
+  catch(e){say('Copy blocked. Select the text and copy it yourself.')}
+};
+$('keep').onchange=save;
+inp.addEventListener('input',run);
+
+$('theme').onclick=()=>{
+  const r=document.documentElement;
+  const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme=dark?'light':'dark';
+};
+for(const [tab,other] of [['t1','t2'],['t2','t1']])$(tab).onclick=()=>{
+  $(tab).setAttribute('aria-selected',true);$(other).setAttribute('aria-selected',false);
+  $('p'+tab[1]).hidden=false;$('p'+other[1]).hidden=true;
+};
+
+let picked='';
+const LABELS=[['girl','Person'],['boy','Name'],['verb','Action'],['adj','Look'],['noun','Thing'],['place','Place']];
+function words(){
+  const q=$('find').value.trim().toLowerCase(),box=$('words');box.textContent='';
+  [...AZ].forEach((l,i)=>{
+    const row=LABELS.map(([k,label])=>[label,COLS[k][i]]);
+    if(picked&&l!==picked)return;
+    if(q&&(q.length===1?q!==l:!row.some(([,w])=>w.toLowerCase().includes(q))))return;
+    const card=el('div',null,'card'),dl=el('dl');
+    for(const [label,w] of row)dl.append(el('dt',label),el('dd',w));
+    card.append(el('div',l.toUpperCase(),'word'),dl);box.append(card);
+  });
+  if(!box.children.length)box.append(el('p','No matching word.','mute'));
+  for(const b of $('letters').children)b.setAttribute('aria-pressed',b.dataset.k===picked);
+}
+for(const l of AZ){
+  const b=el('button',l.toUpperCase());b.dataset.k=l;
+  b.onclick=()=>{picked=picked===l?'':l;words()};$('letters').append(b);
+}
+$('find').addEventListener('input',words);
+
+try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s){inp.value=s.text;mode=s.mode;show=s.show!==false;$('keep').checked=true}}catch(e){}
+words();refresh();
+}
+</script>
+</body>
+</html>
